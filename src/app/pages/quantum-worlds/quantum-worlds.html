@@ -48,13 +48,33 @@
     }
   </div>
 
+  <!-- ABHI Core Telemetry Strip (DP Wavefront + Transformer 8.2B) -->
+  <section class="qw-telemetry-strip" aria-label="ABHI Quantum Core Telemetry">
+    <div class="qw-tele-card glass-panel">
+      <span class="card-tag font-mono">DP WAVEFRONT // {{ dpPrediction.activeWavefrontStage }}</span>
+      <div class="tele-metrics font-mono">
+        <span><strong>{{ dpPrediction.optimalPathLatencyMs }}ms</strong> Path Latency</span>
+        <span><strong>{{ dpPrediction.subproblemsCached }}</strong> Memoized</span>
+        <span><strong>{{ dpPrediction.tokenKnapsackEfficiencyPct }}%</strong> Efficiency</span>
+      </div>
+    </div>
+    <div class="qw-tele-card glass-panel">
+      <span class="card-tag font-mono">LATENT MODEL // {{ dlPrediction.architecture }}</span>
+      <div class="tele-metrics font-mono">
+        <span><strong>{{ dlPrediction.confidenceScore }}</strong> Confidence</span>
+        <span><strong>{{ dlPrediction.successProbabilityPct }}%</strong> Success</span>
+        <span><strong>{{ dlPrediction.vramConsumptionMb }} MB</strong> VRAM</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Active Specialist Swarm Roster -->
   <section class="qw-roster-grid" aria-label="Autonomous Agent Roster">
     @for (ag of agentRoster; track ag.name) {
       <article class="qw-agent-card glass-panel">
         <div class="ag-top">
           <span class="ag-dot" [style.background]="ag.color" [style.boxShadow]="'0 0 10px ' + ag.color"></span>
-          <span class="ag-code font-mono">{{ ag.codename }}</span>
+          <span class="ag-code font-mono">{{ ag.codename }} · {{ ag.rate }}</span>
         </div>
         <h2 class="ag-name">{{ ag.name }}</h2>
         <p class="ag-role font-mono">{{ ag.role }}</p>

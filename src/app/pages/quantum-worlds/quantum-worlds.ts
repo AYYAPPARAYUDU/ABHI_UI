@@ -75,13 +75,29 @@ export class QuantumWorlds {
   readonly showStarfield = signal<boolean>(true);
   readonly showTethers = signal<boolean>(true);
 
+  readonly dpPrediction = {
+    algorithm: 'Bellman-Ford / Viterbi Wavefront CPM',
+    optimalPathLatencyMs: 14.2,
+    subproblemsCached: 184,
+    tokenKnapsackEfficiencyPct: 98.6,
+    activeWavefrontStage: 'SUPERPOSITION_SYNCHRONIZED'
+  };
+
+  readonly dlPrediction = {
+    architecture: 'Transformer Decoder Latent Multi-Head (8.2B Q4_K_M)',
+    taskDurationForecastMs: 240,
+    confidenceScore: 0.994,
+    successProbabilityPct: 99.8,
+    vramConsumptionMb: 3450
+  };
+
   readonly agentRoster = [
-    { name: 'COMMANDER', codename: 'MARK-85', role: 'Lead Arbitrator', color: '#00f0ff' },
-    { name: 'SYNTHEX-WEB', codename: 'MARK-L', role: 'Browser CDP', color: '#10b981' },
-    { name: 'MEMORY-RAG', codename: 'MARK-XLII', role: 'Vector Memory', color: '#a855f7' },
-    { name: 'AEGIS-SEC', codename: 'MARK-VII', role: 'Security Guard', color: '#f59e0b' },
-    { name: 'QUANTUM-QA', codename: 'MARK-XIX', role: 'Physical Verifier', color: '#f24e90' },
-    { name: 'OS-WORKER', codename: 'MARK-III', role: 'Win32 Automation', color: '#38bdf8' }
+    { name: 'COMMANDER', codename: 'MARK-85', role: 'Lead Arbitrator', rate: '48.0 TB/s', color: '#00f0ff' },
+    { name: 'SYNTHEX-WEB', codename: 'MARK-L', role: 'Browser CDP', rate: '24.5 TB/s', color: '#10b981' },
+    { name: 'MEMORY-RAG', codename: 'MARK-XLII', role: 'Vector Memory', rate: '36.2 TB/s', color: '#a855f7' },
+    { name: 'AEGIS-SEC', codename: 'MARK-VII', role: 'Security Guard', rate: '19.8 TB/s', color: '#f59e0b' },
+    { name: 'QUANTUM-QA', codename: 'MARK-XIX', role: 'Physical Verifier', rate: '28.4 TB/s', color: '#f24e90' },
+    { name: 'OS-WORKER', codename: 'MARK-III', role: 'Win32 Automation', rate: '31.0 TB/s', color: '#38bdf8' }
   ];
 
   @HostListener('window:keydown.escape')

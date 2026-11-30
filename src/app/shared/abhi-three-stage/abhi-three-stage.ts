@@ -228,7 +228,8 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     const h = wrap.clientHeight || 420;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 260);
+    this.scene.fog = new THREE.FogExp2(0x01040a, 0.016);
+    this.camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 1000);
     this.setCameraForMode();
 
     this.renderer = new THREE.WebGLRenderer({
@@ -239,6 +240,8 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     });
     this.renderer.setSize(w, h);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.setClearColor(0x000000, 0);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -251,13 +254,20 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     this.controls.autoRotate = this.autoRotate;
     this.controls.autoRotateSpeed = this.compact ? 0.9 : 0.65;
 
-    this.scene.add(new THREE.HemisphereLight(0x00f0ff, 0x0c1e3d, 1.55));
-    const sun = new THREE.DirectionalLight(0xfffaed, 2.3);
+    // Exact ABHI ThreeSceneManagerService Lighting
+    this.scene.add(new THREE.AmbientLight(0x0284c7, 1.8));
+    const p1 = new THREE.PointLight(0x00f0ff, 6.0, 100, 1.5);
+    p1.position.set(6, 6, 10);
+    this.scene.add(p1);
+    const p2 = new THREE.PointLight(0xa855f7, 4.5, 90, 1.5);
+    p2.position.set(-6, -5, 8);
+    this.scene.add(p2);
+    const pCore = new THREE.PointLight(0x00f0ff, 8.0, 40, 2.0);
+    pCore.position.set(0, 0, 0);
+    this.scene.add(pCore);
+    const sun = new THREE.DirectionalLight(0xfffaed, 2.2);
     sun.position.set(16, 26, 16);
     this.scene.add(sun);
-    const fill = new THREE.DirectionalLight(0x38bdf8, 1.9);
-    fill.position.set(-16, 22, -14);
-    this.scene.add(fill);
 
     this.resizeObserver = new ResizeObserver(() => {
       const nw = wrap.clientWidth;
@@ -424,40 +434,104 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       )
     );
 
-    // Central 3,200-Dot Crisp Spherical Quantum Shell
-    const dotCount = this.compact ? 1400 : 3000;
+    // Central 3,200-Dot Fibonacci Quantum Sphere (Exact ABHI Gradient + AdditiveBlending)
+    const dotCount = this.compact ? 1600 : 3200;
     const dotPos = new Float32Array(dotCount * 3);
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const sphereR = 3.85;
+    const dotColors = new Float32Array(dotCount * 3);
+    const goldenRatio = (1 + Math.sqrt(5)) / 2;
+    const sphereR = 3.8;
 
     for (let i = 0; i < dotCount; i++) {
-      const y = 1 - (i / (dotCount - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      dotPos[i * 3] = Math.cos(theta) * r * sphereR;
-      dotPos[i * 3 + 1] = y * sphereR;
-      dotPos[i * 3 + 2] = Math.sin(theta) * r * sphereR;
+      const theta = (2 * Math.PI * i) / goldenRatio;
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / dotCount);
+      const x = sphereR * Math.sin(phi) * Math.cos(theta);
+      const y = sphereR * Math.sin(phi) * Math.sin(theta);
+      const z = sphereR * Math.cos(phi);
+
+      dotPos[i * 3] = x;
+      dotPos[i * 3 + 1] = y;
+      dotPos[i * 3 + 2] = z;
+
+      const cGrad = (y + sphereR) / (sphereR * 2);
+      dotColors[i * 3] = 0.1 + cGrad * 0.8;
+      dotColors[i * 3 + 1] = 0.85 + cGrad * 0.15;
+      dotColors[i * 3 + 2] = 1.0;
     }
     this.coreBasePos = new Float32Array(dotPos);
     const dotGeo = new THREE.BufferGeometry();
     dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
+    dotGeo.setAttribute('color', new THREE.BufferAttribute(dotColors, 3));
     this.corePoints = new THREE.Points(
       dotGeo,
-      new THREE.PointsMaterial({ color: 0xf1f5f9, size: 0.1, transparent: true, opacity: 0.92 })
+      new THREE.PointsMaterial({
+        size: 0.13,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      })
     );
     this.corePoints.position.y = 0.7;
     this.corePoints.frustumCulled = false;
     group.add(this.corePoints);
 
+    // Radiant Arc Singularity + Atmospheric Plasma Corona Shell
     this.innerCoreMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1.75, 28, 28),
-      new THREE.MeshBasicMaterial({ color: this.getEnergyColor(), transparent: true, opacity: 0.9 })
+      new THREE.SphereGeometry(1.6, 32, 32),
+      new THREE.MeshBasicMaterial({ color: this.getEnergyColor(), transparent: true, opacity: 0.94 })
     );
     this.innerCoreMesh.position.y = 0.7;
     group.add(this.innerCoreMesh);
 
+    const corona = new THREE.Mesh(
+      new THREE.SphereGeometry(2.1, 32, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.25,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    corona.position.y = 0.7;
+    group.add(corona);
+
+    // 4 Concentric Calibrated Precision Arcs (ABHI HUD Dial) + 72 Azimuth Tick Marks
+    const hudDialGroup = new THREE.Group();
+    hudDialGroup.position.y = 0.7;
+    const segMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    for (let i = 0; i < 4; i++) {
+      const arc = new THREE.Mesh(
+        new THREE.RingGeometry(2.35, 2.55, 32, 1, i * (Math.PI / 2), Math.PI * 0.35),
+        segMat
+      );
+      hudDialGroup.add(arc);
+    }
+    const tickPts: THREE.Vector3[] = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const rIn = 2.75;
+      const rOut = i % 6 === 0 ? 3.05 : 2.9;
+      tickPts.push(
+        new THREE.Vector3(Math.cos(a) * rIn, Math.sin(a) * rIn, 0),
+        new THREE.Vector3(Math.cos(a) * rOut, Math.sin(a) * rOut, 0)
+      );
+    }
+    hudDialGroup.add(
+      new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(tickPts),
+        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.45 })
+      )
+    );
+    group.add(hudDialGroup);
+
     this.innerRing1 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.6, 0.12, 12, 64, Math.PI * 1.35),
+      new THREE.TorusGeometry(2.6, 0.1, 12, 64, Math.PI * 1.35),
       new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.58 })
     );
     this.innerRing1.position.y = 0.7;
@@ -465,7 +539,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
     this.innerRing2 = new THREE.Mesh(
       new THREE.TorusGeometry(4.25, 0.045, 10, 64),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3 })
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.32 })
     );
     this.innerRing2.position.y = 0.7;
     this.innerRing2.rotation.x = Math.PI / 2.6;
@@ -533,6 +607,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
       const miniCount = 96;
       const miniPos = new Float32Array(miniCount * 3);
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
       for (let m = 0; m < miniCount; m++) {
         const my = 1 - (m / (miniCount - 1)) * 2;
         const mr = Math.sqrt(Math.max(0, 1 - my * my));
