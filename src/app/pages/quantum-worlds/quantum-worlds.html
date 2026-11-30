@@ -3,73 +3,50 @@
     <div class="qw-title-col">
       <span class="qw-kicker font-mono">
         <span class="pulse-dot"></span>
-        {{ activeWorld().tag }} • {{ activeWorld().stats }}
+        ABHI_3D_WORLDS // {{ worlds.length }} INTERACTIVE WEBGL SCENES
       </span>
-      <h1 class="qw-title">Quantum Core &amp; Colony Worlds</h1>
-      <p class="qw-subtitle">{{ activeWorld().subtitle }}</p>
-    </div>
-
-    <div class="qw-tabs" role="tablist" aria-label="3D Quantum Worlds">
-      @for (w of worlds; track w.id) {
-        <button
-          type="button"
-          role="tab"
-          class="qw-tab-btn"
-          [class.active]="activeWorld().id === w.id"
-          (click)="selectWorld(w)"
-        >
-          <span>{{ w.name }}</span>
-          <span class="tab-tag font-mono">{{ w.tag }}</span>
-        </button>
-      }
+      <h1 class="qw-title">Quantum Core, Colony &amp; Hub-Spoke Worlds</h1>
+      <p class="qw-subtitle">
+        Click any 3D world card to launch a full-screen interactive Three.js theater with zoom, camera presets, and swarm controls.
+      </p>
     </div>
   </header>
 
-  <!-- Main Full-Width Three.js Command Theater -->
-  <section class="qw-stage-card glass-panel">
-    <div class="qw-stage-wrap">
-      <app-abhi-three-stage
-        [mode]="activeWorld().id"
-        [autoRotate]="autoRotate()"
-        [swarmDeployed]="swarmDeployed()"
-        [energyState]="energyState()"
-        [showStarfield]="showStarfield()"
-        [showTethers]="showTethers()"
-      />
+  <!-- All 6 Worlds Grid -->
+  <div class="qw-cards-grid">
+    @for (w of worlds; track w.id) {
+      <article class="qw-world-card glass-panel" (click)="openWorldModal(w)" tabindex="0" (keydown.enter)="openWorldModal(w)">
+        <div class="card-head-bar">
+          <span class="card-tag font-mono">{{ w.tag }}</span>
+          <div class="card-head-right">
+            <span class="card-stat font-mono">{{ w.stats }}</span>
+            <button
+              type="button"
+              class="expand-btn"
+              [attr.aria-label]="'Open ' + w.name + ' in full screen'"
+              (click)="$event.stopPropagation(); openWorldModal(w)"
+            >
+              ⛶
+            </button>
+          </div>
+        </div>
 
-      <div class="qw-controls-bar">
-        @if (activeWorld().id === 'core') {
-          <button
-            type="button"
-            class="qw-pill primary"
-            (click)="toggleSwarm()"
-          >
-            {{ swarmDeployed() ? '⬡ Dock Swarm' : '✦ Deploy Swarm' }}
-          </button>
-          <button type="button" class="qw-pill" (click)="cycleEnergy()">
-            ⚡ {{ energyState() }}
-          </button>
-          <button type="button" class="qw-pill" [class.is-on]="showTethers()" (click)="toggleTethers()">
-            ⫘ Tethers
-          </button>
-        }
-        <button type="button" class="qw-pill" (click)="zoomIn()" title="Zoom In">＋ Zoom</button>
-        <button type="button" class="qw-pill" (click)="zoomOut()" title="Zoom Out">－ Out</button>
-        <button type="button" class="qw-pill" (click)="setCameraPreset('overview')">◎ Fit All</button>
-        <button type="button" class="qw-pill" (click)="setCameraPreset('top')">⬇ Top</button>
-        <button type="button" class="qw-pill" (click)="setCameraPreset('closeup')">🔍 Close</button>
-        <button type="button" class="qw-pill" [class.is-on]="showStarfield()" (click)="toggleStarfield()">✦ Stars</button>
-        <button
-          type="button"
-          class="qw-pill"
-          [class.is-on]="autoRotate()"
-          (click)="toggleRotate()"
-        >
-          ↻ {{ autoRotate() ? 'Spin ON' : 'Spin OFF' }}
-        </button>
-      </div>
-    </div>
-  </section>
+        <div class="card-stage-preview">
+          <app-abhi-three-stage
+            [mode]="w.id"
+            [compact]="true"
+            [interactive]="false"
+            [autoRotate]="true"
+          />
+        </div>
+
+        <div class="card-body">
+          <h2 class="card-title">{{ w.name }}</h2>
+          <p class="card-desc">{{ w.subtitle }}</p>
+        </div>
+      </article>
+    }
+  </div>
 
   <!-- Active Specialist Swarm Roster -->
   <section class="qw-roster-grid" aria-label="Autonomous Agent Roster">
@@ -84,4 +61,55 @@
       </article>
     }
   </section>
+
+  <!-- Full-Screen Size Popup Modal -->
+  @if (modalWorld(); as world) {
+    <div class="qw-modal-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="world.name" (click)="closeWorldModal()">
+      <div class="qw-modal-shell" (click)="$event.stopPropagation()">
+        <header class="qw-modal-header">
+          <div class="modal-title-group">
+            <span class="card-tag font-mono">{{ world.tag }}</span>
+            <h2 class="modal-title">{{ world.name }}</h2>
+            <span class="card-stat font-mono">{{ world.stats }}</span>
+          </div>
+          <button type="button" class="modal-close-btn" aria-label="Close full-screen 3D popup" (click)="closeWorldModal()">✕</button>
+        </header>
+
+        <div class="qw-modal-stage">
+          <app-abhi-three-stage
+            #modalStage
+            [mode]="world.id"
+            [autoRotate]="autoRotate()"
+            [swarmDeployed]="swarmDeployed()"
+            [energyState]="energyState()"
+            [showStarfield]="showStarfield()"
+            [showTethers]="showTethers()"
+          />
+
+          <div class="qw-controls-bar">
+            @if (world.id === 'core') {
+              <button type="button" class="qw-pill primary" (click)="toggleSwarm()">
+                {{ swarmDeployed() ? '⬡ Dock Swarm' : '✦ Deploy Swarm' }}
+              </button>
+              <button type="button" class="qw-pill" (click)="cycleEnergy()">
+                ⚡ {{ energyState() }}
+              </button>
+              <button type="button" class="qw-pill" [class.is-on]="showTethers()" (click)="toggleTethers()">
+                ⫘ Tethers
+              </button>
+            }
+            <button type="button" class="qw-pill" (click)="zoomIn()">＋ Zoom</button>
+            <button type="button" class="qw-pill" (click)="zoomOut()">－ Out</button>
+            <button type="button" class="qw-pill" (click)="setCameraPreset('overview')">◎ Fit All</button>
+            <button type="button" class="qw-pill" (click)="setCameraPreset('top')">⬇ Top</button>
+            <button type="button" class="qw-pill" (click)="setCameraPreset('closeup')">🔍 Close</button>
+            <button type="button" class="qw-pill" [class.is-on]="showStarfield()" (click)="toggleStarfield()">✦ Stars</button>
+            <button type="button" class="qw-pill" [class.is-on]="autoRotate()" (click)="toggleRotate()">
+              ↻ {{ autoRotate() ? 'Spin ON' : 'Spin OFF' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>

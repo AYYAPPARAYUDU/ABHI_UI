@@ -16,7 +16,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export type AbhiStageMode = 'core' | 'workspace' | 'tesseract-3d' | 'cyber-citadel';
+export type AbhiStageMode = 'core' | 'workspace' | 'hub-spoke' | 'agent-office' | 'tesseract-3d' | 'cyber-citadel';
 
 interface AgentPaletteSpec {
   name: string;
@@ -34,6 +34,17 @@ const ABHI_AGENT_SPECS: readonly AgentPaletteSpec[] = [
   { name: 'NET-MESH', hex: 0x22d3ee },
   { name: 'OPT-ENGINE', hex: 0xeab308 },
   { name: 'LOG-TRACE', hex: 0xec4899 }
+];
+
+const HUB_SPOKE_PODS: readonly { name: string; hex: number }[] = [
+  { name: 'Operations', hex: 0xf97316 },
+  { name: 'Research', hex: 0x06b6d4 },
+  { name: 'Scripts', hex: 0xeab308 },
+  { name: 'Social', hex: 0xa855f7 },
+  { name: 'Creative', hex: 0xec4899 },
+  { name: 'Analytics', hex: 0x10b981 },
+  { name: 'TRIX Shop', hex: 0xef4444 },
+  { name: 'Creators', hex: 0x8b5cf6 }
 ];
 
 @Component({
@@ -110,8 +121,11 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
   // Workspace animation refs
   private workspaceHubCore?: THREE.Mesh;
   private workspaceHubRing?: THREE.Mesh;
-  private workspaceAgents: { mesh: THREE.Mesh; phase: number }[] = [];
+  private workspaceAgents: { mesh: THREE.Mesh; phase: number; baseY: number }[] = [];
   private rotatingDishes: THREE.Object3D[] = [];
+
+  // Hub-Spoke packet refs
+  private hubPackets: { mesh: THREE.Mesh; angle: number; phase: number }[] = [];
 
   // Tesseract & Citadel refs
   private tesseractLines?: THREE.LineSegments;
@@ -148,37 +162,6 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     }
   }
 
-  zoomIn(): void {
-    if (!this.camera || !this.controls) return;
-    const dir = new THREE.Vector3().subVectors(this.controls.target, this.camera.position).normalize();
-    this.camera.position.addScaledVector(dir, 3.5);
-    this.controls.update();
-  }
-
-  zoomOut(): void {
-    if (!this.camera || !this.controls) return;
-    const dir = new THREE.Vector3().subVectors(this.controls.target, this.camera.position).normalize();
-    this.camera.position.addScaledVector(dir, -3.5);
-    this.controls.update();
-  }
-
-  setCameraPreset(preset: 'overview' | 'top' | 'front' | 'closeup'): void {
-    if (!this.camera || !this.controls) return;
-    if (preset === 'overview') {
-      this.setCameraForMode();
-      return;
-    }
-    if (preset === 'top') {
-      this.camera.position.set(0, 34, 0.01);
-    } else if (preset === 'front') {
-      this.camera.position.set(0, 2.5, 32);
-    } else {
-      this.camera.position.set(0, 4.5, 13.5);
-    }
-    this.controls.target.set(0, this.mode === 'core' ? -1.4 : this.mode === 'workspace' ? -2.8 : 0, 0);
-    this.controls.update();
-  }
-
   ngOnDestroy(): void {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -192,6 +175,37 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
   resetCamera(): void {
     this.setCameraForMode();
+  }
+
+  zoomIn(): void {
+    if (!this.camera || !this.controls) return;
+    const dir = new THREE.Vector3().subVectors(this.controls.target, this.camera.position).normalize();
+    this.camera.position.addScaledVector(dir, 3.8);
+    this.controls.update();
+  }
+
+  zoomOut(): void {
+    if (!this.camera || !this.controls) return;
+    const dir = new THREE.Vector3().subVectors(this.controls.target, this.camera.position).normalize();
+    this.camera.position.addScaledVector(dir, -3.8);
+    this.controls.update();
+  }
+
+  setCameraPreset(preset: 'overview' | 'top' | 'front' | 'closeup'): void {
+    if (!this.camera || !this.controls) return;
+    if (preset === 'overview') {
+      this.setCameraForMode();
+      return;
+    }
+    if (preset === 'top') {
+      this.camera.position.set(0, 36, 0.01);
+    } else if (preset === 'front') {
+      this.camera.position.set(0, 3.5, 34);
+    } else {
+      this.camera.position.set(0, 5.5, 15);
+    }
+    this.controls.target.set(0, this.mode === 'core' ? -1.4 : this.mode === 'workspace' ? -2.8 : 0, 0);
+    this.controls.update();
   }
 
   private getEnergyColor(): number {
@@ -214,7 +228,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     const h = wrap.clientHeight || 420;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 250);
+    this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 260);
     this.setCameraForMode();
 
     this.renderer = new THREE.WebGLRenderer({
@@ -233,11 +247,11 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     this.controls.enableRotate = this.interactive;
     this.controls.enablePan = false;
     this.controls.minDistance = 8;
-    this.controls.maxDistance = 62;
+    this.controls.maxDistance = 64;
     this.controls.autoRotate = this.autoRotate;
-    this.controls.autoRotateSpeed = this.compact ? 1.0 : 0.7;
+    this.controls.autoRotateSpeed = this.compact ? 0.9 : 0.65;
 
-    this.scene.add(new THREE.HemisphereLight(0x00f0ff, 0x0c1e3d, 1.6));
+    this.scene.add(new THREE.HemisphereLight(0x00f0ff, 0x0c1e3d, 1.55));
     const sun = new THREE.DirectionalLight(0xfffaed, 2.3);
     sun.position.set(16, 26, 16);
     this.scene.add(sun);
@@ -260,9 +274,13 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
   private setCameraForMode(): void {
     if (!this.camera) return;
     if (this.mode === 'core') {
-      this.camera.position.set(0, this.compact ? 13 : 12.5, this.compact ? 33 : 31.5);
+      this.camera.position.set(0, this.compact ? 12.5 : 12.0, this.compact ? 33 : 31.5);
     } else if (this.mode === 'workspace') {
-      this.camera.position.set(0, this.compact ? 23 : 21.5, this.compact ? 32 : 30.5);
+      this.camera.position.set(0, this.compact ? 22 : 21.0, this.compact ? 32 : 30.5);
+    } else if (this.mode === 'hub-spoke') {
+      this.camera.position.set(0, this.compact ? 18 : 16.5, this.compact ? 24 : 22);
+    } else if (this.mode === 'agent-office') {
+      this.camera.position.set(14, 13, 16);
     } else {
       this.camera.position.set(0, 7.5, 18.5);
     }
@@ -276,6 +294,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     this.agentOrbs = [];
     this.workspaceAgents = [];
     this.rotatingDishes = [];
+    this.hubPackets = [];
     this.citadelPulses = [];
     this.corePoints = undefined;
     this.coreBasePos = undefined;
@@ -317,6 +336,12 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       case 'workspace':
         this.buildAbhiHexWorkspace(this.rootGroup);
         break;
+      case 'hub-spoke':
+        this.buildHubSpokeWorld(this.rootGroup);
+        break;
+      case 'agent-office':
+        this.buildAgentOfficeWorld(this.rootGroup);
+        break;
       case 'tesseract-3d':
         this.buildTesseractWorld(this.rootGroup);
         break;
@@ -328,29 +353,32 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
   }
 
   private addStarfield(group: THREE.Group): void {
-    const count = this.compact ? 450 : 950;
+    const count = this.compact ? 420 : 900;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 90;
+      pos[i * 3] = (Math.random() - 0.5) * 95;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 55;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 95;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.starField = new THREE.Points(
       geo,
-      new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.16, transparent: true, opacity: 0.5 })
+      new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.14, transparent: true, opacity: 0.45 })
     );
+    this.starField.visible = this.showStarfield;
     group.add(this.starField);
   }
 
+  // =========================================================================
+  // 1. ABHI QUANTUM ARC REACTOR CORE (Image 1 Fidelity)
+  // =========================================================================
   private buildAbhiCore(group: THREE.Group): void {
-    // 1. Central Multi-Tier Hexagonal Citadel Dais
     const baseGeo = new THREE.CylinderGeometry(13.5, 14.5, 0.4, 6);
     const baseMat = new THREE.MeshStandardMaterial({
       color: 0x11213b,
       roughness: 0.28,
-      metalness: 0.58,
+      metalness: 0.62,
       emissive: 0x06111f,
       emissiveIntensity: 0.14
     });
@@ -360,7 +388,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
     const baseEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(baseGeo),
-      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.5 })
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38 })
     );
     baseEdges.position.y = -5.8;
     group.add(baseEdges);
@@ -372,7 +400,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
     const stepEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(stepGeo),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 })
     );
     stepEdges.position.y = -5.45;
     group.add(stepEdges);
@@ -392,15 +420,15 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     group.add(
       new THREE.LineSegments(
         new THREE.BufferGeometry().setFromPoints(radarPts),
-        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.26 })
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 })
       )
     );
 
-    // 2. Central 2,400-Dot Fibonacci Quantum Sphere + Plasma Core + Arc Rings
-    const dotCount = this.compact ? 1100 : 2400;
+    // Central 3,200-Dot Crisp Spherical Quantum Shell
+    const dotCount = this.compact ? 1400 : 3000;
     const dotPos = new Float32Array(dotCount * 3);
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const sphereR = 3.7;
+    const sphereR = 3.85;
 
     for (let i = 0; i < dotCount; i++) {
       const y = 1 - (i / (dotCount - 1)) * 2;
@@ -415,37 +443,38 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
     this.corePoints = new THREE.Points(
       dotGeo,
-      new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.11, transparent: true, opacity: 0.9 })
+      new THREE.PointsMaterial({ color: 0xf1f5f9, size: 0.1, transparent: true, opacity: 0.92 })
     );
     this.corePoints.position.y = 0.7;
+    this.corePoints.frustumCulled = false;
     group.add(this.corePoints);
 
     this.innerCoreMesh = new THREE.Mesh(
       new THREE.SphereGeometry(1.75, 28, 28),
-      new THREE.MeshBasicMaterial({ color: this.getEnergyColor(), transparent: true, opacity: 0.88 })
+      new THREE.MeshBasicMaterial({ color: this.getEnergyColor(), transparent: true, opacity: 0.9 })
     );
     this.innerCoreMesh.position.y = 0.7;
     group.add(this.innerCoreMesh);
 
     this.innerRing1 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.55, 0.08, 12, 64, Math.PI * 1.4),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.68 })
+      new THREE.TorusGeometry(2.6, 0.12, 12, 64, Math.PI * 1.35),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.58 })
     );
     this.innerRing1.position.y = 0.7;
     group.add(this.innerRing1);
 
     this.innerRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(4.25, 0.05, 10, 64),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.38 })
+      new THREE.TorusGeometry(4.25, 0.045, 10, 64),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3 })
     );
     this.innerRing2.position.y = 0.7;
     this.innerRing2.rotation.x = Math.PI / 2.6;
     group.add(this.innerRing2);
 
-    // 3. 10 Hexagonal Agent Pedestals + Volumetric Columns + Quantum Dot Agent Spheres
+    // 10 Metallic Hexagonal Pedestals + Glossy Domes + Orbiting Quantum-Dot Spheres
     const padRadius = 9.8;
     const padGeo = new THREE.CylinderGeometry(2.15, 2.45, 0.35, 6);
-    const domeGeo = new THREE.SphereGeometry(0.72, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const domeGeo = new THREE.SphereGeometry(0.72, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
 
     ABHI_AGENT_SPECS.forEach((agent, idx) => {
       const angle = (idx / ABHI_AGENT_SPECS.length) * Math.PI * 2;
@@ -459,97 +488,91 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       pod.add(
         new THREE.LineSegments(
           new THREE.EdgesGeometry(padGeo),
-          new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.82 })
+          new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.45 })
         )
       );
 
       const dome = new THREE.Mesh(
         domeGeo,
-        new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.24, metalness: 0.88 })
+        new THREE.MeshStandardMaterial({ color: 0x090e1a, roughness: 0.18, metalness: 0.92 })
       );
       dome.position.y = 0.18;
       pod.add(dome);
 
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.9, 0.05, 8, 28),
-        new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.88 })
+        new THREE.TorusGeometry(0.88, 0.05, 8, 28),
+        new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.85 })
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.22;
       pod.add(ring);
 
-      // Volumetric Translucent Laser Column
       const colMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.42, 0.42, 1.4, 16, 1, true),
-        new THREE.MeshBasicMaterial({
-          color: agent.hex,
-          transparent: true,
-          opacity: 0.18,
-          side: THREE.DoubleSide
-        })
+        new THREE.CylinderGeometry(0.4, 0.4, 1.35, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
       );
-      colMesh.position.y = 0.9;
+      colMesh.position.y = 0.88;
       pod.add(colMesh);
 
       [-1.12, 1.12].forEach((offset) => {
         const pylon = new THREE.Mesh(
           new THREE.CylinderGeometry(0.04, 0.04, 1.35, 6),
-          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.78 })
+          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.72 })
         );
         pylon.position.set(offset, 0.85, 0);
         pod.add(pylon);
       });
       group.add(pod);
 
-      // Orbiting Quantum-Dot Agent Orb (Mini Fibonacci Dot Sphere + Twin Rings + Diamond Marker)
+      // Orbiting Mini Quantum-Dot Sphere
       const orbGroup = new THREE.Group();
       const orbR = 11.2;
       const ox = Math.cos(angle) * orbR;
       const oz = Math.sin(angle) * orbR;
       orbGroup.position.set(ox, 0.7, oz);
 
-      const miniCount = 72;
+      const miniCount = 96;
       const miniPos = new Float32Array(miniCount * 3);
       for (let m = 0; m < miniCount; m++) {
         const my = 1 - (m / (miniCount - 1)) * 2;
         const mr = Math.sqrt(Math.max(0, 1 - my * my));
         const mTheta = goldenAngle * m;
-        miniPos[m * 3] = Math.cos(mTheta) * mr * 0.78;
-        miniPos[m * 3 + 1] = my * 0.78;
-        miniPos[m * 3 + 2] = Math.sin(mTheta) * mr * 0.78;
+        miniPos[m * 3] = Math.cos(mTheta) * mr * 0.82;
+        miniPos[m * 3 + 1] = my * 0.82;
+        miniPos[m * 3 + 2] = Math.sin(mTheta) * mr * 0.82;
       }
       const miniGeo = new THREE.BufferGeometry();
       miniGeo.setAttribute('position', new THREE.BufferAttribute(miniPos, 3));
       orbGroup.add(
         new THREE.Points(
           miniGeo,
-          new THREE.PointsMaterial({ color: agent.hex, size: 0.09, transparent: true, opacity: 0.95 })
+          new THREE.PointsMaterial({ color: agent.hex, size: 0.085, transparent: true, opacity: 0.92 })
         )
       );
 
       orbGroup.add(
         new THREE.Mesh(
-          new THREE.SphereGeometry(0.42, 14, 14),
-          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.88 })
+          new THREE.SphereGeometry(0.4, 14, 14),
+          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.85 })
         )
       );
 
       const r1 = new THREE.Mesh(
-        new THREE.TorusGeometry(0.95, 0.035, 8, 32),
-        new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.75 })
+        new THREE.TorusGeometry(0.95, 0.03, 8, 32),
+        new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.7 })
       );
       r1.rotation.x = Math.PI / 3;
       orbGroup.add(r1);
 
       const r2 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.15, 0.025, 8, 32),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+        new THREE.TorusGeometry(1.14, 0.02, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
       );
       r2.rotation.y = Math.PI / 3;
       orbGroup.add(r2);
 
       const diamond = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.OctahedronGeometry(0.2, 0),
         new THREE.MeshBasicMaterial({ color: agent.hex })
       );
       diamond.position.y = 1.55;
@@ -557,43 +580,48 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
       group.add(orbGroup);
 
-      // Laser Tether to Core
       const tetherGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0.7, 0),
         new THREE.Vector3(ox, 0.7, oz)
       ]);
       const tether = new THREE.Line(
         tetherGeo,
-        new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.35 })
+        new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.28 })
       );
+      tether.frustumCulled = false;
+      tether.visible = this.showTethers;
       group.add(tether);
 
       this.agentOrbs.push({ group: orbGroup, tether, baseAngle: angle });
     });
 
-    // Inter-Agent Synaptic Perimeter Mesh
     const synPts = new Float32Array(ABHI_AGENT_SPECS.length * 6);
     const synGeo = new THREE.BufferGeometry();
     synGeo.setAttribute('position', new THREE.BufferAttribute(synPts, 3));
     this.synapticMesh = new THREE.LineSegments(
       synGeo,
-      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.25 })
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 })
     );
+    this.synapticMesh.frustumCulled = false;
+    this.synapticMesh.visible = this.showTethers;
     group.add(this.synapticMesh);
   }
 
+  // =========================================================================
+  // 2. ABHI 37-TILE HEX COLONY WORKSPACE (Image 4 Fidelity)
+  // =========================================================================
   private buildAbhiHexWorkspace(group: THREE.Group): void {
     const hexRadius = 3.5;
     const hexHeight = 0.5;
     const baseHexGeo = new THREE.CylinderGeometry(hexRadius * 0.96, hexRadius, hexHeight, 6);
     const tileMat = new THREE.MeshStandardMaterial({
-      color: 0x0f223d,
-      roughness: 0.42,
+      color: 0x0b1220,
+      roughness: 0.45,
       metalness: 0.55,
-      emissive: 0x061426,
-      emissiveIntensity: 0.2
+      emissive: 0x060a14,
+      emissiveIntensity: 0.18
     });
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.34 });
 
     const hexCoords: { q: number; r: number }[] = [];
     for (let q = -3; q <= 3; q++) {
@@ -633,7 +661,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
           group.add(panel);
           const grid = new THREE.Mesh(
             new THREE.PlaneGeometry(1.1, 0.72),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.45 })
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.35 })
           );
           grid.position.set(x + sx, y + 0.84, z);
           grid.rotation.x = -Math.PI * 0.18;
@@ -659,7 +687,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
               color: idx === 0 ? 0xf43f5e : 0xffffff,
               side: THREE.DoubleSide,
               transparent: true,
-              opacity: 0.78
+              opacity: 0.7
             })
           );
           padRing.rotation.x = -Math.PI / 2;
@@ -676,7 +704,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
         [0.45, 0.75, 1.05].forEach((ry) => {
           const tor = new THREE.Mesh(
             new THREE.TorusGeometry(0.55, 0.04, 8, 24),
-            new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.75 })
+            new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.65 })
           );
           tor.rotation.x = Math.PI / 2;
           tor.position.set(x, y + ry, z);
@@ -685,30 +713,37 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       }
     });
 
-    // Central Dark Command Hub Pedestal + Wireframe Core + Orbit Ring
+    // Central Dark Command Hub Pedestal + Crimson Dome + Spinning Wireframe Core
     const hub = new THREE.Mesh(
       new THREE.CylinderGeometry(2.6, 3.0, 0.9, 6),
-      new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: 0x070a12, metalness: 0.88, roughness: 0.2 })
     );
     hub.position.set(0, -3.7, 0);
     group.add(hub);
 
+    const hubDome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.45, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0x991b1b, transparent: true, opacity: 0.22 })
+    );
+    hubDome.position.set(0, -3.25, 0);
+    group.add(hubDome);
+
     this.workspaceHubCore = new THREE.Mesh(
       new THREE.IcosahedronGeometry(0.85, 1),
-      new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.9 })
+      new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.92 })
     );
     this.workspaceHubCore.position.set(0, -2.35, 0);
     group.add(this.workspaceHubCore);
 
     this.workspaceHubRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.35, 0.04, 8, 40),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.65 })
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.5 })
     );
     this.workspaceHubRing.rotation.x = Math.PI / 2.3;
     this.workspaceHubRing.position.set(0, -2.35, 0);
     group.add(this.workspaceHubRing);
 
-    // 10 Colored Hexagonal Specialist Workstations with Unique Structures
+    // 10 Darker Translucent Colored Hex Stations
     const stationGeo = new THREE.CylinderGeometry(2.15, 2.4, 0.4, 6);
     ABHI_AGENT_SPECS.forEach((agent, idx) => {
       const angle = (idx / ABHI_AGENT_SPECS.length) * Math.PI * 2;
@@ -721,11 +756,11 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
         new THREE.MeshStandardMaterial({
           color: agent.hex,
           emissive: agent.hex,
-          emissiveIntensity: 0.24,
+          emissiveIntensity: 0.14,
           roughness: 0.35,
-          metalness: 0.5,
+          metalness: 0.55,
           transparent: true,
-          opacity: 0.72
+          opacity: 0.45
         })
       );
       station.position.set(sx, sy, sz);
@@ -733,27 +768,25 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
       const sEdges = new THREE.LineSegments(
         new THREE.EdgesGeometry(stationGeo),
-        new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.95 })
+        new THREE.LineBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.85 })
       );
       sEdges.position.set(sx, sy, sz);
       group.add(sEdges);
 
-      // Concentric Glowing Ring
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(1.1, 1.25, 24),
-        new THREE.MeshBasicMaterial({ color: agent.hex, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+        new THREE.RingGeometry(1.1, 1.24, 24),
+        new THREE.MeshBasicMaterial({ color: agent.hex, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(sx, sy + 0.22, sz);
       group.add(ring);
 
-      // Unique Station Hardware Structure (Radar Dish / Twin Racks / Spire / Holo Screen)
       if (idx % 3 === 0) {
         const dishPivot = new THREE.Group();
-        dishPivot.position.set(sx + 0.55, sy + 0.95, sz - 0.35);
+        dishPivot.position.set(sx + 0.55, sy + 1.0, sz - 0.35);
         const dish = new THREE.Mesh(
-          new THREE.SphereGeometry(0.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
-          new THREE.MeshBasicMaterial({ color: agent.hex, wireframe: true, transparent: true, opacity: 0.75 })
+          new THREE.SphereGeometry(0.55, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
+          new THREE.MeshBasicMaterial({ color: agent.hex, wireframe: true, transparent: true, opacity: 0.72 })
         );
         dish.rotation.x = Math.PI * 0.75;
         dishPivot.add(dish);
@@ -762,50 +795,223 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       } else if (idx % 3 === 1) {
         [-0.3, 0.3].forEach((rx) => {
           const rack = new THREE.Mesh(
-            new THREE.BoxGeometry(0.42, 1.15, 0.42),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 })
+            new THREE.BoxGeometry(0.42, 1.25, 0.42),
+            new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.88, roughness: 0.25 })
           );
-          rack.position.set(sx + 0.55 + rx, sy + 0.75, sz - 0.35);
+          rack.position.set(sx + 0.55 + rx, sy + 0.8, sz - 0.35);
           group.add(rack);
         });
       } else {
-        const holoScreen = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.1, 0.65),
-          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.65, 1.35, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: agent.hex, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
         );
-        holoScreen.position.set(sx + 0.4, sy + 0.95, sz - 0.35);
-        holoScreen.rotation.y = -angle;
-        group.add(holoScreen);
+        cone.rotation.x = Math.PI;
+        cone.position.set(sx + 0.45, sy + 0.95, sz - 0.35);
+        group.add(cone);
       }
 
       const agentMesh = new THREE.Mesh(
         new THREE.CapsuleGeometry(0.28, 0.45, 6, 12),
-        new THREE.MeshStandardMaterial({ color: agent.hex, emissive: agent.hex, emissiveIntensity: 0.38 })
+        new THREE.MeshStandardMaterial({ color: agent.hex, emissive: agent.hex, emissiveIntensity: 0.32 })
       );
       agentMesh.position.set(sx - 0.45, sy + 0.65, sz + 0.2);
       group.add(agentMesh);
 
-      this.workspaceAgents.push({ mesh: agentMesh, phase: idx * 0.7 });
+      this.workspaceAgents.push({ mesh: agentMesh, phase: idx * 0.7, baseY: sy + 0.65 });
     });
   }
 
+  // =========================================================================
+  // 3. ABHI HUB-AND-SPOKE ("THE BRAIN" + 8 TRANSLUCENT PODS — Image 5)
+  // =========================================================================
+  private buildHubSpokeWorld(group: THREE.Group): void {
+    // Central Dark Circular Hub ("THE BRAIN")
+    const hubDisk = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.4, 0.45, 48),
+      new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.85, roughness: 0.25 })
+    );
+    hubDisk.position.y = -0.2;
+    group.add(hubDisk);
+
+    [3.5, 4.3, 5.0].forEach((r, idx) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.05, r, 64),
+        new THREE.MeshBasicMaterial({
+          color: 0x00f0ff,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.65 - idx * 0.16
+        })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      group.add(ring);
+    });
+
+    // 8 Mini Agent Figures around Central Brain
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const fig = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.18, 0.42, 6, 10),
+        new THREE.MeshStandardMaterial({ color: HUB_SPOKE_PODS[i].hex, emissive: HUB_SPOKE_PODS[i].hex, emissiveIntensity: 0.35 })
+      );
+      fig.position.set(Math.cos(a) * 2.35, 0.35, Math.sin(a) * 2.35);
+      group.add(fig);
+    }
+
+    // 8 Translucent Colored Office Pods + Radial Dashed Links + Traveling Packets
+    const podDist = 11.2;
+    HUB_SPOKE_PODS.forEach((pod, idx) => {
+      const angle = (idx / HUB_SPOKE_PODS.length) * Math.PI * 2 - Math.PI / 2;
+      const px = Math.cos(angle) * podDist;
+      const pz = Math.sin(angle) * podDist;
+
+      const podGroup = new THREE.Group();
+      podGroup.position.set(px, 0, pz);
+
+      // Floor Pad
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 0.22, 3.6),
+        new THREE.MeshStandardMaterial({ color: pod.hex, emissive: pod.hex, emissiveIntensity: 0.22, roughness: 0.4 })
+      );
+      floor.position.y = -0.1;
+      podGroup.add(floor);
+
+      // Translucent Glass Walls (Back + Left + Right)
+      const wallMat = new THREE.MeshBasicMaterial({
+        color: pod.hex,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide
+      });
+      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.7), wallMat);
+      backWall.position.set(0, 0.85, -1.8);
+      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.7), wallMat);
+      leftWall.rotation.y = Math.PI / 2;
+      leftWall.position.set(-1.8, 0.85, 0);
+      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.7), wallMat);
+      rightWall.rotation.y = Math.PI / 2;
+      rightWall.position.set(1.8, 0.85, 0);
+      podGroup.add(backWall, leftWall, rightWall);
+
+      // Desk + Glowing Cyan Monitor
+      const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 0.18, 0.85),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
+      );
+      desk.position.set(0, 0.42, 0);
+      podGroup.add(desk);
+
+      const monitor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.48, 0.06),
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+      );
+      monitor.position.set(0, 0.78, -0.15);
+      podGroup.add(monitor);
+
+      // 2 Agent Figures in Pod
+      [-0.45, 0.45].forEach((ox) => {
+        const ag = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.14, 0.36, 6, 10),
+          new THREE.MeshStandardMaterial({ color: 0x334155 })
+        );
+        ag.position.set(ox, 0.36, 0.65);
+        podGroup.add(ag);
+      });
+
+      group.add(podGroup);
+
+      // Radial Energy Line + Moving Data Packet
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(Math.cos(angle) * 3.5, 0.08, Math.sin(angle) * 3.5),
+        new THREE.Vector3(Math.cos(angle) * 9.2, 0.08, Math.sin(angle) * 9.2)
+      ]);
+      group.add(
+        new THREE.Line(
+          lineGeo,
+          new THREE.LineBasicMaterial({ color: pod.hex, transparent: true, opacity: 0.6 })
+        )
+      );
+
+      const packet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 12, 12),
+        new THREE.MeshBasicMaterial({ color: pod.hex })
+      );
+      group.add(packet);
+      this.hubPackets.push({ mesh: packet, angle, phase: idx * 0.85 });
+    });
+  }
+
+  // =========================================================================
+  // 4. ABHI 3D AGENT OFFICE WORKSPACE (5 Autonomous Desks + Holo Table)
+  // =========================================================================
+  private buildAgentOfficeWorld(group: THREE.Group): void {
+    const floor = new THREE.GridHelper(22, 22, 0x38bdf8, 0x1e293b);
+    floor.position.y = -1.2;
+    group.add(floor);
+
+    // Central Holographic Conference Table
+    const table = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.4, 2.4, 0.25, 32),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.25 })
+    );
+    table.position.y = -0.35;
+    group.add(table);
+
+    this.workspaceHubCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.7, 0),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true })
+    );
+    this.workspaceHubCore.position.y = 0.75;
+    group.add(this.workspaceHubCore);
+
+    const officeDesks = [
+      { x: -5.5, z: -5.2, hex: 0xf97316 },
+      { x: 5.5, z: -5.2, hex: 0x10b981 },
+      { x: -6.2, z: 2.2, hex: 0x38bdf8 },
+      { x: 6.2, z: 2.2, hex: 0xf43f5e },
+      { x: 0, z: 6.5, hex: 0xa855f7 }
+    ];
+
+    officeDesks.forEach((d, idx) => {
+      const deskPad = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.16, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
+      );
+      deskPad.position.set(d.x, -0.5, d.z);
+      group.add(deskPad);
+
+      const screen = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 0.75, 0.08),
+        new THREE.MeshBasicMaterial({ color: d.hex })
+      );
+      screen.position.set(d.x, 0.15, d.z - 0.55);
+      group.add(screen);
+
+      const agent = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.28, 0.55, 6, 12),
+        new THREE.MeshStandardMaterial({ color: d.hex, emissive: d.hex, emissiveIntensity: 0.35 })
+      );
+      agent.position.set(d.x, -0.1, d.z + 0.55);
+      group.add(agent);
+      this.workspaceAgents.push({ mesh: agent, phase: idx * 1.1, baseY: -0.1 });
+    });
+  }
+
+  // =========================================================================
+  // 5 & 6. 4D TESSERACT ORBITAL & CYBER SERVER CITADEL
+  // =========================================================================
   private buildTesseractWorld(group: THREE.Group): void {
     this.tesseractVerts4D = [];
     this.tesseractEdges = [];
     for (let i = 0; i < 16; i++) {
-      this.tesseractVerts4D.push([
-        i & 1 ? 1 : -1,
-        i & 2 ? 1 : -1,
-        i & 4 ? 1 : -1,
-        i & 8 ? 1 : -1
-      ]);
+      this.tesseractVerts4D.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
     }
     for (let i = 0; i < 16; i++) {
       for (let j = i + 1; j < 16; j++) {
         const diff = i ^ j;
-        if (diff !== 0 && (diff & (diff - 1)) === 0) {
-          this.tesseractEdges.push([i, j]);
-        }
+        if (diff !== 0 && (diff & (diff - 1)) === 0) this.tesseractEdges.push([i, j]);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -814,6 +1020,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       geo,
       new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.9 })
     );
+    this.tesseractLines.frustumCulled = false;
     group.add(this.tesseractLines);
 
     const ring = new THREE.Mesh(
@@ -861,42 +1068,36 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       this.rafId = requestAnimationFrame(tick);
       const t = (now - start) * 0.001;
 
-      if (this.starField) {
-        this.starField.rotation.y = t * 0.02;
-      }
+      if (this.starField) this.starField.rotation.y = t * 0.02;
 
       if (this.corePoints && this.coreBasePos) {
-        this.corePoints.rotation.y = t * 0.25;
+        this.corePoints.rotation.y = t * 0.22;
         const posAttr = this.corePoints.geometry.getAttribute('position') as THREE.BufferAttribute;
         for (let i = 0; i < posAttr.count; i++) {
           const bx = this.coreBasePos[i * 3];
           const by = this.coreBasePos[i * 3 + 1];
           const bz = this.coreBasePos[i * 3 + 2];
-          const wave = 1 + 0.045 * Math.sin(t * 2.8 + by * 1.4 + bx * 0.8);
+          const wave = 1 + 0.012 * Math.sin(t * 2.6 + by * 1.2);
           posAttr.setXYZ(i, bx * wave, by * wave, bz * wave);
         }
         posAttr.needsUpdate = true;
       }
-      if (this.innerCoreMesh) {
-        this.innerCoreMesh.scale.setScalar(1 + Math.sin(t * 3.2) * 0.06);
-      }
+      if (this.innerCoreMesh) this.innerCoreMesh.scale.setScalar(1 + Math.sin(t * 3.0) * 0.05);
       if (this.innerRing1) {
         this.innerRing1.rotation.z = t * 0.8;
         this.innerRing1.rotation.x = t * 0.45;
       }
-      if (this.innerRing2) {
-        this.innerRing2.rotation.z = -t * 0.5;
-      }
+      if (this.innerRing2) this.innerRing2.rotation.z = -t * 0.5;
 
       if (this.agentOrbs.length > 0) {
         const r = this.swarmDeployed ? 11.2 : 4.3;
         this.agentOrbs.forEach((item, idx) => {
-          const ang = item.baseAngle + t * 0.22;
+          const ang = item.baseAngle + t * 0.2;
           const ox = Math.cos(ang) * r;
           const oz = Math.sin(ang) * r;
-          const oy = 0.7 + Math.sin(t * 2.1 + idx) * 0.35;
+          const oy = 0.7 + Math.sin(t * 2.0 + idx) * 0.3;
           item.group.position.set(ox, oy, oz);
-          item.group.rotation.y = t * 1.3;
+          item.group.rotation.y = t * 1.2;
 
           const posAttr = item.tether.geometry.getAttribute('position') as THREE.BufferAttribute;
           posAttr.setXYZ(1, ox, oy, oz);
@@ -919,14 +1120,15 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
         this.workspaceHubCore.rotation.y = t * 0.7;
         this.workspaceHubCore.rotation.x = t * 0.4;
       }
-      if (this.workspaceHubRing) {
-        this.workspaceHubRing.rotation.z = t * 0.5;
-      }
-      this.rotatingDishes.forEach((d, idx) => {
-        d.rotation.y = t * 0.9 + idx;
-      });
+      if (this.workspaceHubRing) this.workspaceHubRing.rotation.z = t * 0.5;
+      this.rotatingDishes.forEach((d, idx) => (d.rotation.y = t * 0.9 + idx));
       this.workspaceAgents.forEach((ag) => {
-        ag.mesh.position.y = -3.3 + Math.abs(Math.sin(t * 2.4 + ag.phase)) * 0.22;
+        ag.mesh.position.y = ag.baseY + Math.abs(Math.sin(t * 2.4 + ag.phase)) * 0.2;
+      });
+
+      this.hubPackets.forEach((pkt) => {
+        const dist = 3.5 + ((t * 2.4 + pkt.phase) % 1) * 5.7;
+        pkt.mesh.position.set(Math.cos(pkt.angle) * dist, 0.14, Math.sin(pkt.angle) * dist);
       });
 
       if (this.tesseractLines && this.tesseractVerts4D.length === 16) {

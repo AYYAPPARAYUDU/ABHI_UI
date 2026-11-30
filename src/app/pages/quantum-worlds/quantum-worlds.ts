@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbhiStageMode, AbhiThreeStageComponent } from '../../shared/abhi-three-stage/abhi-three-stage';
 import { AudioService } from '../../core/services/audio';
@@ -20,7 +20,7 @@ export interface QuantumWorldSpec {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class QuantumWorlds {
-  @ViewChild(AbhiThreeStageComponent) stageRef?: AbhiThreeStageComponent;
+  @ViewChild('modalStage') modalStageRef?: AbhiThreeStageComponent;
   readonly audio = inject(AudioService);
 
   readonly worlds: readonly QuantumWorldSpec[] = [
@@ -28,8 +28,8 @@ export class QuantumWorlds {
       id: 'core',
       name: 'Quantum Core Singularity',
       tag: 'ABHI // MAIN_AGENT',
-      subtitle: '2,400-dot Fibonacci quantum sphere, 10 hexagonal pedestals, volumetric beams & 10-agent synaptic mesh.',
-      stats: '2,400 Dots • 10 Pedestals'
+      subtitle: '3,000-dot Fibonacci quantum sphere, 10 hex pedestals, volumetric beams & 10-agent synaptic mesh.',
+      stats: '3,000 Dots • 10 Pedestals'
     },
     {
       id: 'workspace',
@@ -37,6 +37,20 @@ export class QuantumWorlds {
       tag: 'ABHI // COLONY',
       subtitle: '37-tile hexagonal colony with 10 colored specialist workstations, solar arrays, cargo depots & helipads.',
       stats: '37 Hex Tiles • 10 Stations'
+    },
+    {
+      id: 'hub-spoke',
+      name: 'THE BRAIN Hub & Spoke',
+      tag: 'ABHI // HUB-SPOKE',
+      subtitle: 'Central command hub connected to 8 translucent colored office pods with live data packets.',
+      stats: '8 Pods • Live Packets'
+    },
+    {
+      id: 'agent-office',
+      name: '3D Autonomous Agent Office',
+      tag: 'ABHI // OFFICE',
+      subtitle: '5-desk 3D office workspace (Olivia, Leo, Maya, Alex, Nova) with central holographic conference table.',
+      stats: '5 Desks • Holo Table'
     },
     {
       id: 'tesseract-3d',
@@ -54,7 +68,7 @@ export class QuantumWorlds {
     }
   ];
 
-  readonly activeWorld = signal<QuantumWorldSpec>(this.worlds[0]);
+  readonly modalWorld = signal<QuantumWorldSpec | null>(null);
   readonly autoRotate = signal<boolean>(true);
   readonly swarmDeployed = signal<boolean>(true);
   readonly energyState = signal<'IDLE' | 'EXECUTING' | 'LISTENING' | 'VERIFIED'>('EXECUTING');
@@ -70,9 +84,21 @@ export class QuantumWorlds {
     { name: 'OS-WORKER', codename: 'MARK-III', role: 'Win32 Automation', color: '#38bdf8' }
   ];
 
-  selectWorld(world: QuantumWorldSpec): void {
+  @HostListener('window:keydown.escape')
+  onEscape(): void {
+    if (this.modalWorld()) {
+      this.closeWorldModal();
+    }
+  }
+
+  openWorldModal(world: QuantumWorldSpec): void {
     this.audio.playClick();
-    this.activeWorld.set(world);
+    this.modalWorld.set(world);
+  }
+
+  closeWorldModal(): void {
+    this.audio.playClick();
+    this.modalWorld.set(null);
   }
 
   toggleRotate(): void {
@@ -92,24 +118,19 @@ export class QuantumWorlds {
     this.energyState.set(next);
   }
 
-  resetCamera(): void {
-    this.audio.playClick();
-    this.stageRef?.resetCamera();
-  }
-
   zoomIn(): void {
     this.audio.playClick();
-    this.stageRef?.zoomIn();
+    this.modalStageRef?.zoomIn();
   }
 
   zoomOut(): void {
     this.audio.playClick();
-    this.stageRef?.zoomOut();
+    this.modalStageRef?.zoomOut();
   }
 
   setCameraPreset(preset: 'overview' | 'top' | 'front' | 'closeup'): void {
     this.audio.playClick();
-    this.stageRef?.setCameraPreset(preset);
+    this.modalStageRef?.setCameraPreset(preset);
   }
 
   toggleStarfield(): void {
