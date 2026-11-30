@@ -27,7 +27,7 @@ export type PortraitCrop = 'portrait' | 'full-body';
     <div class="holo-portrait-shell" [class.is-compact]="compact">
       <!-- Top HUD -->
       <div class="holo-hud-top font-mono">
-        <span class="holo-tag">3D_DOTS // 46,080 PARTICLES</span>
+        <span class="holo-tag">3D_DOTS // 32,000 PARTICLES</span>
         <div class="holo-hud-right">
           <button
             type="button"
@@ -389,8 +389,8 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
     if (!this.scene || !this.croppedCanvas) return;
     this.disposePoints();
 
-    const cols = 192;
-    const rows = 240;
+    const cols = 160;
+    const rows = 200;
     const sampleCanvas = document.createElement('canvas');
     sampleCanvas.width = cols;
     sampleCanvas.height = rows;
@@ -413,33 +413,19 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const p = (y * cols + x) * 4;
-        const rawR = imgData[p] / 255;
-        const rawG = imgData[p + 1] / 255;
-        const rawB = imgData[p + 2] / 255;
-        const rawA = imgData[p + 3] / 255;
-        const luma = 0.299 * rawR + 0.587 * rawG + 0.114 * rawB;
-
-        // Boost pixel color richness & vibrance slightly
-        const satBoost = 1.22;
-        const brightBoost = 1.1;
-        const r = Math.min(1, Math.max(0, (luma + (rawR - luma) * satBoost) * brightBoost));
-        const g = Math.min(1, Math.max(0, (luma + (rawG - luma) * satBoost) * brightBoost));
-        const b = Math.min(1, Math.max(0, (luma + (rawB - luma) * satBoost) * brightBoost));
+        const r = imgData[p] / 255;
+        const g = imgData[p + 1] / 255;
+        const b = imgData[p + 2] / 255;
 
         const u = x / (cols - 1) - 0.5;
         const v = y / (rows - 1) - 0.5;
 
-        // Tighter subject mask so background dots outside the person are hidden
-        const isFull = this.crop() === 'full-body';
-        const dist = isFull
-          ? Math.sqrt((u * 3.1) ** 2 + (v * 1.95) ** 2)
-          : Math.sqrt((u * 2.25) ** 2 + (v * 2.0) ** 2);
-        const rawFade = Math.max(0, 1 - Math.max(0, (dist - 0.78) / 0.18));
-        const fade = rawA < 0.1 ? 0 : rawFade * rawA;
+        const dist = Math.sqrt((u * 2.0) ** 2 + (v * 1.9) ** 2);
+        const fade = Math.max(0, 1 - Math.max(0, (dist - 0.8) / 0.22));
 
         const px = u * 3.2;
         const py = -v * 4.0;
-        const pz = Math.cos(u * 2.2) * Math.cos(v * 1.8) * 0.36 + luma * 0.22;
+        const pz = Math.cos(u * 2.2) * Math.cos(v * 1.8) * 0.34;
 
         positions[idx3] = px;
         positions[idx3 + 1] = py;
@@ -453,8 +439,8 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
         colors[idx3 + 1] = g;
         colors[idx3 + 2] = b;
 
-        sizes[idx1] = fade > 0.02 ? 1.9 * (0.75 + 0.25 * fade) : 0;
-        alphas[idx1] = fade > 0.02 ? fade : 0;
+        sizes[idx1] = 2.25 * (0.7 + 0.3 * fade);
+        alphas[idx1] = fade;
 
         idx3 += 3;
         idx1 += 1;
@@ -505,7 +491,7 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
           vec2 c = gl_PointCoord - vec2(0.5);
           float d = length(c);
           if (d > 0.5) discard;
-          float circle = smoothstep(0.5, 0.46, d);
+          float circle = smoothstep(0.5, 0.42, d);
           gl_FragColor = vec4(vColor, vAlpha * circle);
         }
       `

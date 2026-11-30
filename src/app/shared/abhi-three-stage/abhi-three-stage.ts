@@ -10,11 +10,13 @@ import {
   PLATFORM_ID,
   SimpleChanges,
   ViewChild,
+  effect,
   inject
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { ThemeService } from '../../core/services/theme';
 
 export type AbhiStageMode = 'core' | 'workspace' | 'hub-spoke' | 'agent-office' | 'tesseract-3d' | 'cyber-citadel';
 
@@ -98,7 +100,24 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly ngZone = inject(NgZone);
+  private readonly theme = inject(ThemeService);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+
+  private themeAccentMaterials: (THREE.LineBasicMaterial | THREE.MeshBasicMaterial)[] = [];
+
+  constructor() {
+    effect(() => {
+      const meta = this.theme.getCurrentMeta();
+      if (!this.scene) return;
+      const accentHex = new THREE.Color(meta.primaryColor).getHex();
+      for (const mat of this.themeAccentMaterials) {
+        mat.color.setHex(accentHex);
+      }
+      if (this.scene.fog instanceof THREE.FogExp2) {
+        this.scene.fog.density = meta.isDark ? 0.016 : 0.004;
+      }
+    });
+  }
 
   private scene?: THREE.Scene;
   private camera?: THREE.PerspectiveCamera;
@@ -301,6 +320,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
   }
 
   private clearRootGroup(): void {
+    this.themeAccentMaterials = [];
     this.agentOrbs = [];
     this.workspaceAgents = [];
     this.rotatingDishes = [];
@@ -396,9 +416,12 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     baseDais.position.y = -5.8;
     group.add(baseDais);
 
+    const themeHex = new THREE.Color(this.theme.getCurrentMeta().primaryColor).getHex();
+    const baseEdgesMat = new THREE.LineBasicMaterial({ color: themeHex, transparent: true, opacity: 0.42 });
+    this.themeAccentMaterials.push(baseEdgesMat);
     const baseEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(baseGeo),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38 })
+      baseEdgesMat
     );
     baseEdges.position.y = -5.8;
     group.add(baseEdges);
@@ -696,7 +719,9 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       emissive: 0x060a14,
       emissiveIntensity: 0.18
     });
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.34 });
+    const themeHex = new THREE.Color(this.theme.getCurrentMeta().primaryColor).getHex();
+    const edgeMat = new THREE.LineBasicMaterial({ color: themeHex, transparent: true, opacity: 0.36 });
+    this.themeAccentMaterials.push(edgeMat);
 
     const hexCoords: { q: number; r: number }[] = [];
     for (let q = -3; q <= 3; q++) {
