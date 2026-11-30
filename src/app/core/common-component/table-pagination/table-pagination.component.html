@@ -1,0 +1,96 @@
+@if (totalItems) {
+  <div class="pagination-bar">
+    <div class="page-size-control">
+      <span class="page-size-label">Rows per page:</span>
+
+      <div class="page-size-dd" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="page-size-toggle"
+          (click)="togglePageSizeMenu($event)"
+          aria-label="Select rows per page"
+          [attr.aria-expanded]="isPageSizeOpen"
+        >
+          <span>{{ pageSize }}</span>
+          <span class="dropdown-arrow"></span>
+        </button>
+
+        @if (isPageSizeOpen) {
+          <div
+            class="page-size-menu"
+            [class.page-size-menu--above]="pageSizeMenuPlacement === 'above'"
+            [style.top.px]="pageSizeMenuPosition?.top"
+            [style.left.px]="pageSizeMenuPosition?.left"
+          >
+            @for (s of pageSizeOptions; track s) {
+              <button
+                type="button"
+                class="page-size-item"
+                [class.active-page]="pageSize === s"
+                (click)="selectPageSize(s)"
+              >
+                {{ s }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <span class="page-info">{{ startIndex }}–{{ endIndex }} of {{ totalItems }} records</span>
+    </div>
+
+    <div class="pager">
+      <button
+        type="button"
+        class="pager-link"
+        [class.pager-link-disabled]="page === 1"
+        [disabled]="page === 1"
+        aria-label="First page"
+        (click)="goToPage(1)"
+      >
+        &laquo;
+      </button>
+      <button
+        type="button"
+        class="pager-link"
+        [class.pager-link-disabled]="page === 1"
+        [disabled]="page === 1"
+        aria-label="Previous page"
+        (click)="goToPage(page - 1)"
+      >
+        &lsaquo;
+      </button>
+      @for (p of pageNumbers; track p) {
+        <button
+          type="button"
+          class="pager-link"
+          [class.pager-link-active]="p === page"
+          [attr.aria-current]="p === page ? 'page' : null"
+          (click)="goToPage(p)"
+        >
+          {{ p }}
+        </button>
+      }
+      <button
+        type="button"
+        class="pager-link"
+        [class.pager-link-disabled]="page === totalPages"
+        [disabled]="page === totalPages"
+        aria-label="Next page"
+        (click)="goToPage(page + 1)"
+      >
+        &rsaquo;
+      </button>
+      <button
+        type="button"
+        class="pager-link"
+        [class.pager-link-disabled]="page === totalPages"
+        [disabled]="page === totalPages"
+        aria-label="Last page"
+        (click)="goToPage(totalPages)"
+      >
+        &raquo;
+      </button>
+    </div>
+  </div>
+}

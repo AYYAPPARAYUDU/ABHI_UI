@@ -1,0 +1,36 @@
+<div class="table-container skeleton-wrapper" role="presentation" aria-hidden="true">
+  <div class="skeleton-table">
+    <div class="skeleton-row skeleton-row--head">
+      @for (flex of columnFlex; track $index; let i = $index) {
+        <div class="skeleton-cell" [style.flex]="flex">
+          <span class="skeleton-bar skeleton-bar--head" [style.width.%]="barWidth(i, -1)"></span>
+        </div>
+      }
+    </div>
+
+    @for (r of rowIndexes; track r) {
+      <div class="skeleton-row">
+        @for (flex of columnFlex; track $index; let i = $index) {
+          <div class="skeleton-cell" [style.flex]="flex">
+            <span class="skeleton-bar" [style.width.%]="barWidth(i, r)"></span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (pagination) {
+    <div class="pagination-bar skeleton-pagination">
+      <div class="page-size-control">
+        <span class="skeleton-bar skeleton-bar--select"></span>
+        <span class="skeleton-bar skeleton-bar--info"></span>
+      </div>
+
+      <div class="pager">
+        @for (d of pagerDots; track d) {
+          <span class="skeleton-bar skeleton-bar--dot"></span>
+        }
+      </div>
+    </div>
+  }
+</div>

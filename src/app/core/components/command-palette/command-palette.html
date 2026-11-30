@@ -1,0 +1,68 @@
+@if (isOpen) {
+  <div class="palette-backdrop" (click)="onClose()">
+    <div class="palette-modal" (click)="$event.stopPropagation()" (keydown)="onKeyDown($event)">
+      <!-- Search Input Header -->
+      <div class="palette-header">
+        <svg class="palette-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          #searchInput
+          type="text" 
+          [ngModel]="searchQuery()" 
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Type to search pages, components, 3D labs, or DSA engines..."
+          class="palette-input"
+        />
+        <button type="button" class="palette-esc-badge" (click)="onClose()">ESC</button>
+      </div>
+
+      <!-- Algorithmic Trie Performance Banner -->
+      <div class="palette-dsa-bar">
+        <span class="dsa-indicator">Trie Engine Active</span>
+        <span class="dsa-complexity">Time Complexity: O(Length) | Fast Prefix Tree</span>
+      </div>
+
+      <!-- Results List -->
+      <div class="palette-results">
+        @if (results().length === 0) {
+          <div class="palette-empty">
+            <p>No matching entities found.</p>
+            <span>Try searching for "3D", "Button", "Trie", or "Portfolio"</span>
+          </div>
+        } @else {
+          @for (item of results(); track item.id; let idx = $index) {
+            <div 
+              class="palette-item" 
+              [class.is-selected]="idx === selectedIndex()"
+              (mouseenter)="selectedIndex.set(idx)"
+              (click)="selectItem(item)"
+            >
+              <div class="item-left">
+                <span class="category-pill" [attr.data-cat]="item.category">{{ item.category }}</span>
+                <div class="item-text">
+                  <div class="item-title">{{ item.title }}</div>
+                  <div class="item-desc">{{ item.description }}</div>
+                </div>
+              </div>
+              <div class="item-right">
+                @for (tag of item.tags.slice(0, 2); track tag) {
+                  <span class="tag-badge">#{{ tag }}</span>
+                }
+                <span class="enter-shortcut">↵</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Footer Info -->
+      <div class="palette-footer">
+        <div class="footer-hint">Use <span>↑</span> <span>↓</span> to navigate</div>
+        <div class="footer-hint">Press <span>↵</span> to select</div>
+        <div class="footer-hint">Press <span>ESC</span> to close</div>
+      </div>
+    </div>
+  </div>
+}

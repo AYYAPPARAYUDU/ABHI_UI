@@ -1,0 +1,87 @@
+<div class="qw-shell container">
+  <header class="qw-header">
+    <div class="qw-title-col">
+      <span class="qw-kicker font-mono">
+        <span class="pulse-dot"></span>
+        {{ activeWorld().tag }} • {{ activeWorld().stats }}
+      </span>
+      <h1 class="qw-title">Quantum Core &amp; Colony Worlds</h1>
+      <p class="qw-subtitle">{{ activeWorld().subtitle }}</p>
+    </div>
+
+    <div class="qw-tabs" role="tablist" aria-label="3D Quantum Worlds">
+      @for (w of worlds; track w.id) {
+        <button
+          type="button"
+          role="tab"
+          class="qw-tab-btn"
+          [class.active]="activeWorld().id === w.id"
+          (click)="selectWorld(w)"
+        >
+          <span>{{ w.name }}</span>
+          <span class="tab-tag font-mono">{{ w.tag }}</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Main Full-Width Three.js Command Theater -->
+  <section class="qw-stage-card glass-panel">
+    <div class="qw-stage-wrap">
+      <app-abhi-three-stage
+        [mode]="activeWorld().id"
+        [autoRotate]="autoRotate()"
+        [swarmDeployed]="swarmDeployed()"
+        [energyState]="energyState()"
+        [showStarfield]="showStarfield()"
+        [showTethers]="showTethers()"
+      />
+
+      <div class="qw-controls-bar">
+        @if (activeWorld().id === 'core') {
+          <button
+            type="button"
+            class="qw-pill primary"
+            (click)="toggleSwarm()"
+          >
+            {{ swarmDeployed() ? '⬡ Dock Swarm' : '✦ Deploy Swarm' }}
+          </button>
+          <button type="button" class="qw-pill" (click)="cycleEnergy()">
+            ⚡ {{ energyState() }}
+          </button>
+          <button type="button" class="qw-pill" [class.is-on]="showTethers()" (click)="toggleTethers()">
+            ⫘ Tethers
+          </button>
+        }
+        <button type="button" class="qw-pill" (click)="zoomIn()" title="Zoom In">＋ Zoom</button>
+        <button type="button" class="qw-pill" (click)="zoomOut()" title="Zoom Out">－ Out</button>
+        <button type="button" class="qw-pill" (click)="setCameraPreset('overview')">◎ Fit All</button>
+        <button type="button" class="qw-pill" (click)="setCameraPreset('top')">⬇ Top</button>
+        <button type="button" class="qw-pill" (click)="setCameraPreset('closeup')">🔍 Close</button>
+        <button type="button" class="qw-pill" [class.is-on]="showStarfield()" (click)="toggleStarfield()">✦ Stars</button>
+        <button
+          type="button"
+          class="qw-pill"
+          [class.is-on]="autoRotate()"
+          (click)="toggleRotate()"
+        >
+          ↻ {{ autoRotate() ? 'Spin ON' : 'Spin OFF' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Specialist Swarm Roster -->
+  <section class="qw-roster-grid" aria-label="Autonomous Agent Roster">
+    @for (ag of agentRoster; track ag.name) {
+      <article class="qw-agent-card glass-panel">
+        <div class="ag-top">
+          <span class="ag-dot" [style.background]="ag.color" [style.boxShadow]="'0 0 10px ' + ag.color"></span>
+          <span class="ag-code font-mono">{{ ag.codename }}</span>
+        </div>
+        <h2 class="ag-name">{{ ag.name }}</h2>
+        <p class="ag-role font-mono">{{ ag.role }}</p>
+      </article>
+    }
+  </section>
+</div>

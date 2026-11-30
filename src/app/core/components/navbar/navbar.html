@@ -1,0 +1,79 @@
+<header class="navbar-wrapper">
+  <div class="navbar-container">
+    <!-- Brand Identity & 3D Indicator -->
+    <a routerLink="/portfolio" (click)="onLinkClick()" class="brand-link">
+      <div class="brand-cube-icon">
+        <div class="cube-inner"></div>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">NEXUS<span class="brand-accent">3D</span></span>
+        <span class="brand-subtitle">Sovereign Architect</span>
+      </div>
+    </a>
+
+    <!-- Navigation Links -->
+    <nav class="nav-menu">
+      @for (link of navLinks; track link.route) {
+        <a 
+          [routerLink]="link.route" 
+          routerLinkActive="active-link"
+          (mouseenter)="onLinkHover()"
+          (click)="onLinkClick()"
+          class="nav-item"
+        >
+          <span>{{ link.label }}</span>
+          @if (link.badge) {
+            <span class="nav-badge">{{ link.badge }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <!-- Right Controls: Command, Audio & Theme -->
+    <div class="nav-actions">
+      <!-- Search Trigger (Cmd + K) -->
+      <button 
+        type="button" 
+        (click)="onCmdTrigger()"
+        (mouseenter)="onLinkHover()"
+        class="cmd-trigger-btn"
+        title="Search Command Palette (Ctrl+K)"
+      >
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span class="cmd-shortcut">⌘K</span>
+      </button>
+
+      <!-- Spatial Audio Toggle with Animated Visualizer Bars -->
+      <button 
+        type="button" 
+        (click)="onAudioToggle()" 
+        (mouseenter)="onLinkHover()"
+        [class.muted]="audio.isMuted()"
+        class="audio-toggle-btn"
+        [title]="audio.isMuted() ? 'Unmute Spatial Audio' : 'Mute Spatial Audio'"
+      >
+        <div class="audio-bars">
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+        </div>
+        <span class="audio-label">{{ audio.isMuted() ? 'MUTED' : 'SPATIAL' }}</span>
+      </button>
+
+      <!-- Theme Switcher Pill -->
+      <button 
+        type="button" 
+        (click)="onThemeCycle()" 
+        (mouseenter)="onLinkHover()"
+        class="theme-switcher-btn"
+        [title]="'Active: ' + theme.getCurrentMeta().name + ' (Click to Cycle)'"
+      >
+        <span class="theme-dot" [style.background]="theme.getCurrentMeta().primaryColor"></span>
+        <span class="theme-name">{{ theme.getCurrentMeta().name.split(' ')[0] }}</span>
+      </button>
+    </div>
+  </div>
+</header>

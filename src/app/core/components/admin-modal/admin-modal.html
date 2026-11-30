@@ -1,0 +1,65 @@
+@if (auth.isAuthModalOpen()) {
+  <div class="auth-backdrop" (click)="onClose()">
+    <div class="auth-card glass-panel" (click)="$event.stopPropagation()">
+      <!-- Header -->
+      <div class="auth-header">
+        <div class="shield-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shield-svg">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="auth-title-wrap">
+          <span class="badge badge-glow">Security Protocol</span>
+          <h3>Admin Sovereign Gate</h3>
+        </div>
+        <button type="button" class="auth-close-btn" (click)="onClose()">×</button>
+      </div>
+
+      <!-- Description -->
+      <div class="auth-body">
+        <p class="auth-explanation">
+          Public visitors can test, inspect, configure, and execute all components live. 
+          To download production source code files or tokens, please verify administrator clearance.
+        </p>
+
+        <form class="auth-form" (submit)="$event.preventDefault(); onSubmit()">
+          <div class="input-wrap">
+            <label class="font-mono">Administrator Passkey:</label>
+            <div class="pass-field-row">
+              <input 
+                #passInput
+                [type]="showKey() ? 'text' : 'password'" 
+                [ngModel]="enteredKey()" 
+                (ngModelChange)="enteredKey.set($event); hasError.set(false)"
+                name="adminPass"
+                placeholder="Enter passkey..." 
+                class="glass-input pass-input font-mono"
+                [class.error-border]="hasError()"
+                autocomplete="off"
+              />
+              <button 
+                type="button" 
+                class="eye-btn" 
+                (click)="showKey.set(!showKey())"
+                [title]="showKey() ? 'Hide password' : 'Show password'"
+              >
+                {{ showKey() ? '👁️' : '🔒' }}
+              </button>
+            </div>
+
+            @if (hasError()) {
+              <span class="auth-error font-mono">{{ errorMessage() }}</span>
+            } @else {
+              <span class="auth-hint font-mono">Default key: <strong>abhi</strong> (Future: encrypted JWT backend)</span>
+            }
+          </div>
+
+          <div class="auth-actions">
+            <button type="button" class="btn-secondary" (click)="onClose()">Cancel</button>
+            <button type="submit" class="btn-primary">Authorize & Download</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

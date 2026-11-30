@@ -1,0 +1,204 @@
+@if (isOpen) {
+  <div class="drawer-backdrop" (click)="onClose()">
+    <aside
+      class="drawer-panel glass-panel"
+      role="dialog"
+      aria-label="System Settings and Theme Engine"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Compact Header -->
+      <header class="drawer-header">
+        <div class="header-titles">
+          <h3>Settings</h3>
+          <span class="header-meta font-mono">
+            {{ theme.mode() | uppercase }} · {{ theme.activeMeta().name }} · {{ theme.activeUiStyleMeta().shortName }}
+          </span>
+        </div>
+        <button
+          type="button"
+          class="drawer-close-btn"
+          aria-label="Close settings drawer"
+          (click)="onClose()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="close-svg">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="drawer-scroll-body">
+        <!-- 1. Mode (Dark / Light) -->
+        <section class="drawer-section">
+          <div class="section-head">
+            <span class="section-label">1. Mode</span>
+            <span class="section-val font-mono">{{ theme.mode() === 'dark' ? 'Dark' : 'Slate Light' }}</span>
+          </div>
+
+          <div class="mode-toggle-row">
+            <button
+              type="button"
+              class="mode-btn"
+              [class.is-active]="theme.mode() === 'dark'"
+              (click)="selectMode('dark')"
+            >
+              🌙 Dark
+            </button>
+            <button
+              type="button"
+              class="mode-btn"
+              [class.is-active]="theme.mode() === 'light'"
+              (click)="selectMode('light')"
+            >
+              ☀️ Light
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Colour Theme (12 Curated Presets + Collapsible Custom Picker) -->
+        <section class="drawer-section">
+          <div class="section-head">
+            <span class="section-label">2. Colour Theme</span>
+            <span class="section-val font-mono">12</span>
+          </div>
+
+          <div class="theme-swatch-grid">
+            @for (item of theme.availableThemes; track item.id) {
+              <button
+                type="button"
+                class="theme-swatch-chip"
+                [class.is-active]="theme.mode() === 'dark' && theme.currentTheme() === item.id"
+                [title]="item.name + ' — ' + item.tagline"
+                (click)="selectTheme(item.id)"
+              >
+                <span class="swatch-orb" [style.background]="item.bgHex">
+                  <span
+                    class="orb-fill"
+                    [style.background]="item.id === 'custom' ? theme.customAccentColor() : item.primaryColor"
+                  ></span>
+                </span>
+                <span class="swatch-label">{{ item.name }}</span>
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="custom-collapse-btn"
+            [attr.aria-expanded]="showCustomPicker()"
+            (click)="toggleCustomPicker()"
+          >
+            <span class="custom-collapse-left">
+              <span class="custom-dot-preview" [style.background]="theme.customAccentColor()"></span>
+              <span>Pick your own colour</span>
+            </span>
+            <span class="font-mono collapse-chevron">{{ showCustomPicker() ? '▾' : '▸' }}</span>
+          </button>
+
+          @if (showCustomPicker()) {
+            <div class="custom-picker-panel">
+              <div class="custom-dots-row">
+                @for (hex of customColorDots; track hex) {
+                  <button
+                    type="button"
+                    class="color-dot-btn"
+                    [class.is-active]="theme.customAccentColor() === hex && theme.currentTheme() === 'custom'"
+                    [style.background]="hex"
+                    [attr.aria-label]="'Select colour ' + hex"
+                    (click)="updateCustomAccent(hex)"
+                  ></button>
+                }
+              </div>
+              <div class="custom-accent-row">
+                <span class="custom-label">Custom Hex</span>
+                <div class="custom-inputs">
+                  <input
+                    type="color"
+                    class="color-picker-input"
+                    [ngModel]="theme.customAccentColor()"
+                    (ngModelChange)="updateCustomAccent($event)"
+                    aria-label="Pick custom accent color"
+                  />
+                  <input
+                    type="text"
+                    class="hex-text-input font-mono"
+                    maxlength="7"
+                    [ngModel]="theme.customAccentColor()"
+                    (ngModelChange)="updateCustomAccent($event)"
+                    aria-label="Custom accent hex code"
+                  />
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- 3. UI Surface Style (6 Styles) -->
+        <section class="drawer-section">
+          <div class="section-head">
+            <span class="section-label">3. UI Surface Style</span>
+            <span class="section-val font-mono">{{ theme.activeUiStyleMeta().shortName }}</span>
+          </div>
+
+          <div class="ui-style-grid">
+            @for (style of theme.availableUiStyles; track style.id) {
+              <button
+                type="button"
+                class="ui-style-tile"
+                [class.is-active]="theme.uiStyle() === style.id"
+                [title]="style.tagline"
+                (click)="selectUiStyle(style.id)"
+              >
+                <span class="style-preview" [attr.data-preview]="style.id">
+                  <span class="preview-bar"></span>
+                  <span class="preview-dot"></span>
+                </span>
+                <span class="style-name">{{ style.shortName }}</span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <!-- 4. Audio & Admin -->
+        <section class="drawer-section">
+          <div class="section-head">
+            <span class="section-label">4. Audio &amp; Admin</span>
+          </div>
+
+          <div class="utility-stack">
+            <div class="utility-row">
+              <div class="utility-info">
+                <span class="utility-title">Spatial Audio</span>
+                <span class="utility-sub">{{ audio.isMuted() ? 'Muted' : 'Active feedback' }}</span>
+              </div>
+              <button
+                type="button"
+                class="audio-toggle-btn"
+                [class.is-active]="!audio.isMuted()"
+                (click)="audio.toggleMute()"
+              >
+                {{ audio.isMuted() ? '🔇 Off' : '🔊 On' }}
+              </button>
+            </div>
+
+            <div class="utility-row" [class.is-unlocked]="auth.isAdmin()">
+              <div class="utility-info">
+                <span class="utility-title">{{ auth.isAdmin() ? '🔓 Admin Active' : '🔒 Visitor Mode' }}</span>
+                <span class="utility-sub">{{ auth.isAdmin() ? 'Full export unlocked' : 'Preview & copy active' }}</span>
+              </div>
+              @if (!auth.isAdmin()) {
+                <button type="button" class="btn-ctrl" (click)="requestAdminUnlock()">
+                  Passkey
+                </button>
+              } @else {
+                <button type="button" class="btn-ctrl" (click)="auth.revokeAdmin()">
+                  Lock
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+}

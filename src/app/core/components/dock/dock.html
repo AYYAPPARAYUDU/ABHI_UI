@@ -1,0 +1,51 @@
+<div class="dock-wrapper">
+  <div class="dock-container" (mouseleave)="onMouseLeave()">
+    @for (item of items; track item.id; let idx = $index) {
+      @if (!item.isAction) {
+        <a 
+          [routerLink]="item.route"
+          (mousemove)="onMouseMove($event, idx)"
+          (mouseenter)="onItemHover()"
+          (click)="onItemClick(item)"
+          [class.is-active]="isActive(item.route)"
+          [style.transform]="'scale(' + item.scale + ')'"
+          class="dock-item"
+          [title]="item.label"
+        >
+          <!-- Floating Tooltip -->
+          <span class="dock-tooltip">{{ item.label }}</span>
+
+          <!-- Icon Container -->
+          <div class="dock-icon-box">
+            <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path [attr.d]="item.iconPath"></path>
+            </svg>
+          </div>
+
+          <!-- Active Dot Indicator -->
+          @if (isActive(item.route)) {
+            <span class="dock-active-dot"></span>
+          }
+        </a>
+      } @else {
+        <!-- Action Buttons (Settings, Search) -->
+        <button 
+          type="button"
+          (mousemove)="onMouseMove($event, idx)"
+          (mouseenter)="onItemHover()"
+          (click)="onItemClick(item)"
+          [style.transform]="'scale(' + item.scale + ')'"
+          class="dock-item dock-action-btn"
+          [title]="item.label"
+        >
+          <span class="dock-tooltip">{{ item.label }}</span>
+          <div class="dock-icon-box">
+            <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path [attr.d]="item.iconPath"></path>
+            </svg>
+          </div>
+        </button>
+      }
+    }
+  </div>
+</div>

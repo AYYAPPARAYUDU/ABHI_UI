@@ -1,0 +1,240 @@
+<div class="studio-container container">
+  <!-- Compact Studio Header -->
+  <header class="studio-header">
+    <div class="header-top-row">
+      <div class="header-badges">
+        <span class="badge badge-glow">🎨 Theme Studio</span>
+        <span class="badge font-mono">
+          {{ theme.mode() | uppercase }} // {{ theme.getCurrentMeta().name }} // {{ theme.getCurrentUiStyleMeta().shortName }}
+        </span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ctrl" (click)="exportCss()">
+          {{ copiedCss() ? '✓ CSS Copied' : 'Copy CSS' }}
+        </button>
+        <button type="button" class="btn-ctrl" (click)="exportJson()">
+          {{ copiedJson() ? '✓ JSON Copied' : 'Copy JSON' }}
+        </button>
+      </div>
+    </div>
+    <h1 class="studio-title">Design Token Studio &amp; Theme Forge</h1>
+    <p class="studio-subtitle">
+      Real-time 12-theme CSS variable engine. Switch dark/light mode, curated colour palettes, UI surface styles, and export live tokens.
+    </p>
+  </header>
+
+  <div class="studio-grid">
+    <!-- LEFT: Mode, Colour Themes & UI Surface Styles -->
+    <div class="glass-panel studio-controls">
+      <!-- 1. Mode -->
+      <div class="panel-block">
+        <div class="block-head">
+          <h3>1. Mode</h3>
+          <span class="font-mono text-muted block-count">{{ theme.mode() === 'dark' ? 'Dark' : 'Slate Light' }}</span>
+        </div>
+
+        <div class="mode-toggle-row">
+          <button
+            type="button"
+            class="mode-btn"
+            [class.is-active]="theme.mode() === 'dark'"
+            (click)="selectMode('dark')"
+          >
+            🌙 Dark Mode
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            [class.is-active]="theme.mode() === 'light'"
+            (click)="selectMode('light')"
+          >
+            ☀️ Slate Light
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Colour Theme (12 Curated Presets + Collapsible Custom Picker) -->
+      <div class="panel-block">
+        <div class="block-head">
+          <h3>2. Colour Theme</h3>
+          <span class="font-mono text-muted block-count">12 Presets</span>
+        </div>
+
+        <div class="theme-cards-grid">
+          @for (item of theme.availableThemes; track item.id) {
+            <button
+              type="button"
+              class="theme-preset-card"
+              [class.is-selected]="theme.mode() === 'dark' && theme.currentTheme() === item.id"
+              [title]="item.tagline"
+              (click)="selectTheme(item.id)"
+            >
+              <span class="theme-swatch" [style.background]="item.bgHex">
+                <span
+                  class="swatch-inner primary"
+                  [style.background]="item.id === 'custom' ? theme.customAccentColor() : item.primaryColor"
+                ></span>
+                <span class="swatch-inner secondary" [style.background]="item.secondaryColor"></span>
+              </span>
+              <span class="theme-info">
+                <span class="t-name">{{ item.name }}</span>
+                <span class="t-mode font-mono">{{ item.id === 'fire-wine' ? 'DEFAULT' : 'DARK' }}</span>
+              </span>
+              @if (theme.mode() === 'dark' && theme.currentTheme() === item.id) {
+                <span class="check-pill font-mono">ACTIVE</span>
+              }
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="custom-collapse-btn"
+          [attr.aria-expanded]="showCustomPicker()"
+          (click)="toggleCustomPicker()"
+        >
+          <span class="custom-collapse-left">
+            <span class="custom-dot-preview" [style.background]="theme.customAccentColor()"></span>
+            <span>Pick your own colour</span>
+            <span class="font-mono text-accent">{{ theme.customAccentColor() }}</span>
+          </span>
+          <span class="font-mono collapse-chevron">{{ showCustomPicker() ? '▾' : '▸' }}</span>
+        </button>
+
+        @if (showCustomPicker()) {
+          <div class="custom-editor-row">
+            <div class="picker-pair">
+              <input
+                type="color"
+                class="color-picker"
+                [ngModel]="theme.customAccentColor()"
+                (ngModelChange)="updateCustomAccent($event)"
+                aria-label="Pick custom accent color"
+              />
+              <input
+                type="text"
+                class="hex-input font-mono"
+                maxlength="7"
+                [ngModel]="theme.customAccentColor()"
+                (ngModelChange)="updateCustomAccent($event)"
+                aria-label="Custom accent hex value"
+              />
+            </div>
+            <div class="preset-dots">
+              @for (hex of accentPresets; track hex) {
+                <button
+                  type="button"
+                  class="preset-dot-btn"
+                  [class.is-active]="theme.customAccentColor() === hex && theme.currentTheme() === 'custom'"
+                  [style.background]="hex"
+                  [title]="hex"
+                  [attr.aria-label]="'Use accent ' + hex"
+                  (click)="updateCustomAccent(hex)"
+                ></button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- 3. UI Surface Style (6 Modes) -->
+      <div class="panel-block">
+        <div class="block-head">
+          <h3>3. UI Surface Style</h3>
+          <span class="font-mono text-muted block-count">6 Styles</span>
+        </div>
+
+        <div class="surface-style-grid">
+          @for (style of theme.availableUiStyles; track style.id) {
+            <button
+              type="button"
+              class="surface-style-card"
+              [class.is-selected]="theme.uiStyle() === style.id"
+              [title]="style.tagline"
+              (click)="selectUiStyle(style.id)"
+            >
+              <span class="surface-mini-preview" [attr.data-preview]="style.id">
+                <span class="mini-line"></span>
+                <span class="mini-dot"></span>
+              </span>
+              <span class="surface-meta">
+                <span class="s-name">{{ style.name }}</span>
+                <span class="s-desc">{{ style.tagline }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Live Specimen Stage & Token Code Export -->
+    <div class="studio-right-col">
+      <div class="glass-card live-specimen-panel">
+        <div class="specimen-header">
+          <span class="badge">Live Specimen</span>
+          <span class="font-mono text-accent specimen-tag">#LIVE_REACTIVE</span>
+        </div>
+        <h3>Real-Time UI Reaction Stage</h3>
+        <p class="specimen-desc">
+          Consumes <code>--bg-card</code>, <code>--accent-primary</code>, <code>--accent-gradient</code>, and <code>--font-main</code> live.
+        </p>
+
+        <div class="specimen-card glass-panel">
+          <div class="specimen-card-header">
+            <span class="badge badge-glow">{{ theme.getCurrentUiStyleMeta().name }} · {{ theme.getCurrentMeta().name }}</span>
+            <span class="font-mono text-secondary">Outfit</span>
+          </div>
+          <h4>Sovereign Quantum Hub</h4>
+          <p>
+            Every surface, border, gradient, and glow token mutates instantaneously across the entire application.
+          </p>
+
+          <div class="specimen-controls">
+            <button type="button" class="btn-primary" (click)="audio.playClick()">Primary Action</button>
+            <button type="button" class="btn-secondary" (click)="audio.playClick()">Secondary</button>
+          </div>
+
+          <input type="text" placeholder="Live glass input field..." class="specimen-input" aria-label="Specimen input" />
+        </div>
+      </div>
+
+      <!-- Live Token Code Export -->
+      <div class="glass-panel token-export-panel">
+        <div class="export-header">
+          <div class="tab-switch">
+            <button
+              type="button"
+              class="tab-btn font-mono"
+              [class.is-active]="activeExportTab() === 'css'"
+              (click)="activeExportTab.set('css')"
+            >
+              tokens.css
+            </button>
+            <button
+              type="button"
+              class="tab-btn font-mono"
+              [class.is-active]="activeExportTab() === 'json'"
+              (click)="activeExportTab.set('json')"
+            >
+              tokens.json
+            </button>
+          </div>
+          <div class="export-btns">
+            <button
+              type="button"
+              class="btn-ctrl"
+              (click)="activeExportTab() === 'css' ? exportCss() : exportJson()"
+            >
+              @if (activeExportTab() === 'css') {
+                {{ copiedCss() ? '✓ Copied' : 'Copy CSS' }}
+              } @else {
+                {{ copiedJson() ? '✓ Copied' : 'Copy JSON' }}
+              }
+            </button>
+          </div>
+        </div>
+        <pre class="token-code-block font-mono"><code>{{ liveTokenOutput() }}</code></pre>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,493 @@
+<div class="explorer-shell container">
+  <!-- Compact Header & KPI Strip -->
+  <header class="explorer-header">
+    <div class="header-main">
+      <div class="title-row">
+        <span class="explorer-badge font-mono">ENGINE ROOM</span>
+        <h1 class="explorer-title">Technology Stack &amp; 4D Capability Matrix</h1>
+      </div>
+      <p class="explorer-subtitle">
+        Multi-format architectural inventory across cards, sortable enterprise tables, live SVG analytics, and 4D hyper-spatial topology.
+      </p>
+    </div>
+
+    <div class="kpi-strip font-mono">
+      <div class="kpi-card">
+        <span class="kpi-val">{{ techCatalog.length }}</span>
+        <span class="kpi-lbl">Total</span>
+      </div>
+      <div class="kpi-card kpi-integrated">
+        <span class="kpi-val">{{ integratedCount() }}</span>
+        <span class="kpi-lbl">Integrated</span>
+      </div>
+      <div class="kpi-card kpi-demonstrated">
+        <span class="kpi-val">{{ demonstratedCount() }}</span>
+        <span class="kpi-lbl">Demonstrated</span>
+      </div>
+      <div class="kpi-card kpi-ecosystem">
+        <span class="kpi-val">{{ ecosystemCount() }}</span>
+        <span class="kpi-lbl">Ecosystem</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toolbar: View Format Toggle + Tier Segmented Group + Category Pills + Search -->
+  <section class="explorer-toolbar" aria-label="Technology Filters and View Controls">
+    <div class="toolbar-top">
+      <div class="toolbar-groups">
+        <!-- View Format Segmented Toggle -->
+        <div class="btn-group view-toggle-group" role="group" aria-label="View Format">
+          @for (fmt of viewFormats; track fmt.id) {
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="viewFormat() === fmt.id"
+              [attr.aria-pressed]="viewFormat() === fmt.id"
+              (click)="setViewFormat(fmt.id)"
+            >
+              {{ fmt.icon }} {{ fmt.label }}
+            </button>
+          }
+        </div>
+
+        <!-- Tier Filter Segmented Group -->
+        <div class="btn-group" role="group" aria-label="Integration Tier Filter">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="activeTier() === 'all'"
+            (click)="setTier('all')"
+          >
+            All Tiers
+          </button>
+          @for (tier of integrationTiers; track tier) {
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="activeTier() === tier"
+              (click)="setTier(tier)"
+            >
+              {{ tier }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          type="text"
+          class="form-input"
+          placeholder="Search stack, version, or capability..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
+          aria-label="Search technologies"
+        />
+        @if (activeCategory() !== 'all' || activeTier() !== 'all' || searchQuery()) {
+          <button type="button" class="reset-btn" (click)="resetFilters()">Reset</button>
+        }
+      </div>
+    </div>
+
+    <div class="category-pills">
+      <button
+        type="button"
+        class="cat-pill"
+        [class.active]="activeCategory() === 'all'"
+        (click)="setCategory('all')"
+      >
+        All Categories
+      </button>
+      @for (cat of categories; track cat) {
+        <button
+          type="button"
+          class="cat-pill"
+          [class.active]="activeCategory() === cat"
+          (click)="setCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Active View Section -->
+  <section class="matrix-section" aria-label="Specification Matrix">
+    <div class="matrix-bar">
+      <span class="matrix-bar-title">
+        @switch (viewFormat()) {
+          @case ('cards') { Specification Matrix — Cards }
+          @case ('table') { Enterprise Inventory — Sortable Table }
+          @case ('graphs') { Live Telemetry — SVG Analytics }
+          @case ('4d-matrix') { 4D Hyper-Spatial Tech Constellation }
+        }
+      </span>
+      <span class="matrix-bar-meta font-mono">
+        Showing {{ filteredCatalog().length }} of {{ techCatalog.length }} technologies
+      </span>
+    </div>
+
+    @switch (viewFormat()) {
+      <!-- 1. CARDS VIEW -->
+      @case ('cards') {
+        <div class="tech-grid">
+          @for (tech of filteredCatalog(); track tech.name) {
+            <article class="tech-card">
+              <header class="tech-card-header">
+                <div class="tech-title-group">
+                  <span class="cat-icon" aria-hidden="true">{{ categoryIcons[tech.category] }}</span>
+                  <h2 class="tech-name">{{ tech.name }}</h2>
+                </div>
+                <span class="version-pill font-mono">{{ tech.version }}</span>
+              </header>
+
+              <div class="tech-tier-row">
+                <span
+                  class="status-pill font-mono"
+                  [attr.data-tier]="tech.integrationStatus"
+                >
+                  {{ tech.integrationStatus }}
+                </span>
+              </div>
+
+              <p class="tech-purpose">{{ tech.purpose }}</p>
+
+              <div class="tech-impl font-mono">
+                {{ tech.implementationDetail }}
+              </div>
+
+              <footer class="tech-card-footer">
+                <span class="cat-label">{{ tech.category }}</span>
+                <span class="active-indicator font-mono">
+                  <span class="active-dot" aria-hidden="true"></span>
+                  ACTIVE
+                </span>
+              </footer>
+            </article>
+          } @empty {
+            <div class="empty-state">
+              <p class="empty-text">No technologies match the active filters.</p>
+              <button type="button" class="reset-btn" (click)="resetFilters()">Reset Filters</button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 2. TABLE VIEW -->
+      @case ('table') {
+        <div class="table-wrapper">
+          <div class="table-scroll">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th
+                    class="sortable-th"
+                    [attr.aria-sort]="sortColumn() === 'name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'"
+                  >
+                    <button type="button" class="sort-btn" (click)="toggleSort('name')">
+                      <span>Technology</span>
+                      <span class="sort-icon font-mono">
+                        {{ sortColumn() === 'name' ? (sortDirection() === 'asc' ? '▲' : '▼') : '⇅' }}
+                      </span>
+                    </button>
+                  </th>
+                  <th
+                    class="sortable-th"
+                    [attr.aria-sort]="sortColumn() === 'category' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'"
+                  >
+                    <button type="button" class="sort-btn" (click)="toggleSort('category')">
+                      <span>Category</span>
+                      <span class="sort-icon font-mono">
+                        {{ sortColumn() === 'category' ? (sortDirection() === 'asc' ? '▲' : '▼') : '⇅' }}
+                      </span>
+                    </button>
+                  </th>
+                  <th
+                    class="sortable-th"
+                    [attr.aria-sort]="sortColumn() === 'version' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'"
+                  >
+                    <button type="button" class="sort-btn" (click)="toggleSort('version')">
+                      <span>Version</span>
+                      <span class="sort-icon font-mono">
+                        {{ sortColumn() === 'version' ? (sortDirection() === 'asc' ? '▲' : '▼') : '⇅' }}
+                      </span>
+                    </button>
+                  </th>
+                  <th
+                    class="sortable-th"
+                    [attr.aria-sort]="sortColumn() === 'integrationStatus' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'"
+                  >
+                    <button type="button" class="sort-btn" (click)="toggleSort('integrationStatus')">
+                      <span>Tier</span>
+                      <span class="sort-icon font-mono">
+                        {{ sortColumn() === 'integrationStatus' ? (sortDirection() === 'asc' ? '▲' : '▼') : '⇅' }}
+                      </span>
+                    </button>
+                  </th>
+                  <th>Purpose</th>
+                  <th>Implementation</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tech of paginatedCatalog(); track tech.name) {
+                  <tr>
+                    <td class="cell-name">
+                      <span class="cat-icon-sm" aria-hidden="true">{{ categoryIcons[tech.category] }}</span>
+                      <span class="tech-name-cell">{{ tech.name }}</span>
+                    </td>
+                    <td class="cell-cat">{{ tech.category }}</td>
+                    <td>
+                      <span class="version-pill font-mono">{{ tech.version }}</span>
+                    </td>
+                    <td>
+                      <span
+                        class="status-pill font-mono"
+                        [attr.data-tier]="tech.integrationStatus"
+                      >
+                        {{ tech.integrationStatus }}
+                      </span>
+                    </td>
+                    <td class="cell-purpose">{{ tech.purpose }}</td>
+                    <td class="cell-impl font-mono">{{ tech.implementationDetail }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" class="table-empty-cell">
+                      No technologies match the active filters.
+                      <button type="button" class="reset-btn" (click)="resetFilters()">Reset Filters</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <app-table-pagination
+            [page]="effectiveTablePage()"
+            [pageSize]="tablePageSize()"
+            [totalItems]="sortedCatalog().length"
+            (pageChange)="onTablePageChange($event)"
+            (pageSizeChange)="onTablePageSizeChange($event)"
+          ></app-table-pagination>
+        </div>
+      }
+
+      <!-- 3. GRAPHS VIEW -->
+      @case ('graphs') {
+        <div class="graphs-grid">
+          <!-- Chart 1: Category Distribution Bar Chart -->
+          <article class="graph-card graph-card-wide">
+            <header class="graph-header">
+              <div>
+                <span class="graph-eyebrow font-mono">01 // DISTRIBUTION</span>
+                <h2 class="graph-title">Category Distribution</h2>
+              </div>
+              <span class="graph-meta font-mono">{{ filteredCatalog().length }} items</span>
+            </header>
+
+            <div class="bar-chart-list">
+              @for (row of categoryDistribution(); track row.category) {
+                <div class="bar-row">
+                  <div class="bar-label-col">
+                    <span aria-hidden="true">{{ row.icon }}</span>
+                    <span class="bar-cat-name">{{ row.category }}</span>
+                  </div>
+                  <div class="bar-track-col">
+                    <svg class="bar-svg" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                      <rect x="0" y="2" width="200" height="10" rx="5" class="bar-track-bg" />
+                      <rect
+                        x="0"
+                        y="2"
+                        [attr.width]="row.pct * 2"
+                        height="10"
+                        rx="5"
+                        class="bar-fill"
+                      />
+                    </svg>
+                  </div>
+                  <span class="bar-count font-mono">{{ row.count }}</span>
+                </div>
+              }
+            </div>
+          </article>
+
+          <!-- Chart 2: Integration Tier Donut Chart -->
+          <article class="graph-card">
+            <header class="graph-header">
+              <div>
+                <span class="graph-eyebrow font-mono">02 // TIER RATIO</span>
+                <h2 class="graph-title">Integration Tier Breakdown</h2>
+              </div>
+            </header>
+
+            <div class="donut-layout">
+              <div class="donut-svg-wrap">
+                <svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Integration Tier Donut Chart">
+                  <circle cx="70" cy="70" r="54" class="donut-track" />
+                  @for (seg of tierDonutSegments(); track seg.tier) {
+                    @if (seg.count > 0) {
+                      <circle
+                        cx="70"
+                        cy="70"
+                        r="54"
+                        class="donut-segment"
+                        [style.stroke]="seg.colorVar"
+                        [attr.stroke-dasharray]="seg.dashArray"
+                        [attr.stroke-dashoffset]="seg.dashOffset"
+                      />
+                    }
+                  }
+                  <text x="70" y="66" text-anchor="middle" class="donut-center-val font-mono">
+                    {{ filteredCatalog().length }}
+                  </text>
+                  <text x="70" y="83" text-anchor="middle" class="donut-center-lbl font-mono">
+                    TOTAL
+                  </text>
+                </svg>
+              </div>
+
+              <div class="donut-legend">
+                @for (seg of tierDonutSegments(); track seg.tier) {
+                  <div class="legend-row">
+                    <span class="legend-dot" [style.background]="seg.colorVar"></span>
+                    <span class="legend-name">{{ seg.tier }}</span>
+                    <span class="legend-val font-mono">{{ seg.count }} ({{ seg.pct }}%)</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+
+          <!-- Chart 3: Architecture Maturity Radar Chart -->
+          <article class="graph-card">
+            <header class="graph-header">
+              <div>
+                <span class="graph-eyebrow font-mono">03 // CAPABILITY RADAR</span>
+                <h2 class="graph-title">Architecture Maturity</h2>
+              </div>
+            </header>
+
+            <div class="radar-layout">
+              <svg class="radar-svg" viewBox="0 0 240 240" role="img" aria-label="Architecture Maturity Radar Chart">
+                @for (ring of radarGridRings; track ring) {
+                  <polygon [attr.points]="ring" class="radar-grid-ring" />
+                }
+                @for (spoke of radarSpokes; track $index) {
+                  <line
+                    x1="120"
+                    y1="120"
+                    [attr.x2]="spoke.x2"
+                    [attr.y2]="spoke.y2"
+                    class="radar-spoke"
+                  />
+                }
+                <polygon [attr.points]="radarPolygonPoints()" class="radar-area" />
+                @for (axis of radarAxes(); track axis.label) {
+                  <circle [attr.cx]="axis.x" [attr.cy]="axis.y" r="4" class="radar-vertex" />
+                  <text
+                    [attr.x]="axis.labelX"
+                    [attr.y]="axis.labelY"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    class="radar-label font-mono"
+                  >
+                    {{ axis.label }} {{ axis.score }}%
+                  </text>
+                }
+              </svg>
+            </div>
+          </article>
+        </div>
+      }
+
+      <!-- 4. 4D MATRIX VIEW -->
+      @case ('4d-matrix') {
+        <div class="matrix4d-shell">
+          <div class="matrix4d-controls">
+            <div class="w-slider-group">
+              <label for="w-dim-slider" class="w-label font-mono">
+                W-Dimension Rotation: <strong>{{ wAngleDegrees() }}°</strong>
+              </label>
+              <input
+                id="w-dim-slider"
+                type="range"
+                min="0"
+                max="6.283"
+                step="0.01"
+                class="w-slider"
+                [ngModel]="wAngle()"
+                (ngModelChange)="onWAngleChange($event)"
+              />
+            </div>
+
+            <div class="matrix4d-actions">
+              <button
+                type="button"
+                class="seg-btn matrix4d-btn"
+                [class.active]="autoRotate4D()"
+                (click)="toggleAutoRotate4D()"
+              >
+                {{ autoRotate4D() ? '⏸ Auto-Rotate' : '▶ Auto-Rotate' }}
+              </button>
+              <button type="button" class="reset-btn" (click)="reset4DView()">Reset 4D</button>
+            </div>
+          </div>
+
+          <div class="matrix4d-stage">
+            <canvas
+              #matrixCanvas
+              class="matrix4d-canvas"
+              aria-label="4D Hyper-Spatial Technology Constellation"
+              (pointerdown)="onCanvasPointerDown($event)"
+              (pointermove)="onCanvasPointerMove($event)"
+              (pointerup)="onCanvasPointerUp()"
+              (pointerleave)="onCanvasPointerLeave()"
+            ></canvas>
+
+            @if (hoveredNode(); as node) {
+              <div
+                class="matrix4d-tooltip"
+                [style.left.px]="node.screenX"
+                [style.top.px]="node.screenY"
+              >
+                <div class="tt-head">
+                  <span>{{ categoryIcons[node.tech.category] }} {{ node.tech.name }}</span>
+                  <span class="status-pill font-mono" [attr.data-tier]="node.tech.integrationStatus">
+                    {{ node.tech.integrationStatus }}
+                  </span>
+                </div>
+                <div class="tt-meta font-mono">
+                  {{ node.tech.category }} · {{ node.tech.version }}
+                </div>
+                <div class="tt-coords font-mono">
+                  4D (x:{{ node.coords.x }}, y:{{ node.coords.y }}, z:{{ node.coords.z }}, w:{{ node.coords.w }})
+                </div>
+              </div>
+            }
+
+            <div class="matrix4d-hud font-mono">
+              <span>TESSERACT XW/ZW PROJECTION · DRAG TO ORBIT</span>
+              <span class="hud-legend">
+                <span class="hud-dot hud-integrated"></span>Integrated
+                <span class="hud-dot hud-demonstrated"></span>Demonstrated
+                <span class="hud-dot hud-ecosystem"></span>Ecosystem
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Architecture Philosophy -->
+  <section class="philosophy-section" aria-label="Architecture Philosophy">
+    <div class="philosophy-grid">
+      @for (item of architecturePrinciples; track item.badge) {
+        <article class="philosophy-card">
+          <span class="philosophy-badge font-mono">{{ item.badge }}</span>
+          <h3 class="philosophy-title">{{ item.title }}</h3>
+          <p class="philosophy-desc">{{ item.description }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</div>

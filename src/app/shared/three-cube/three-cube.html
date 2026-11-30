@@ -1,0 +1,51 @@
+<div class="cube-card glass-panel">
+  <div class="cube-header">
+    <div class="title-wrap">
+      <span class="badge">3D Holographic Object</span>
+      <h3>Interactive Three.js Prism</h3>
+    </div>
+    <div class="status-indicator">
+      <span class="status-dot"></span> 60 FPS
+    </div>
+  </div>
+
+  <!-- Interactive 3D Canvas Viewport -->
+  <div 
+    #cubeCanvas 
+    class="cube-viewport"
+    (mousedown)="onMouseDown($event)"
+    (mousemove)="onMouseMove($event)"
+    (mouseup)="onMouseUp()"
+    (mouseleave)="onMouseUp()"
+  >
+    <div class="drag-hint">Drag mouse to orbit</div>
+  </div>
+
+  <!-- Dynamic Control Bar -->
+  <div class="cube-controls">
+    <button type="button" class="btn-ctrl" (click)="toggleWireframe()">
+      Wireframe: {{ isWireframe() ? 'ON' : 'OFF' }}
+    </button>
+
+    <div class="color-palette">
+      <button class="color-chip" style="background:#d4af37" (click)="changeColor('#d4af37')"></button>
+      <button class="color-chip" style="background:#00f5d4" (click)="changeColor('#00f5d4')"></button>
+      <button class="color-chip" style="background:#00ffff" (click)="changeColor('#00ffff')"></button>
+      <button class="color-chip" style="background:#f72585" (click)="changeColor('#f72585')"></button>
+      <button class="color-chip" style="background:#2563eb" (click)="changeColor('#2563eb')"></button>
+    </div>
+
+    <div class="speed-slider-wrap">
+      <span>Speed: {{ rotSpeed() }}x</span>
+      <input 
+        type="range" 
+        min="0" 
+        max="3" 
+        step="0.5" 
+        [ngModel]="rotSpeed()" 
+        (ngModelChange)="rotSpeed.set($event)"
+        class="speed-slider"
+      />
+    </div>
+  </div>
+</div>

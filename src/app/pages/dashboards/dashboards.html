@@ -1,0 +1,1788 @@
+<div class="dashboards-studio-layout">
+  <!-- Top Compact Global Header & Controls -->
+  <header class="dashboards-header">
+    <div class="header-main-meta">
+      <div class="header-title-row">
+        <div class="brand-pill font-mono">
+          <span class="pulse-dot">●</span>
+          <span>ABHI ANALYTICS // 4 TELEMETRY SUITES</span>
+        </div>
+        <h1 class="header-title">Enterprise Analytics &amp; Graph Showcase</h1>
+        <span class="header-subtitle">Expand any card for <strong>Big-Screen Inspection</strong> or export JSON.</span>
+      </div>
+    </div>
+
+    <!-- Controls Row: Archetypes, Time Range, Device Viewport -->
+    <div class="controls-toolbar">
+      <!-- Archetype Switcher -->
+      <div class="pill-group archetype-group">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="analytics.activeArchetype() === 'voice-ai'"
+          (click)="setArchetype('voice-ai')"
+        >
+          🎙️ Voice AI Telemetry
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="analytics.activeArchetype() === 'intelligence'"
+          (click)="setArchetype('intelligence')"
+        >
+          🧠 Intelligence &amp; Sentiment
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="analytics.activeArchetype() === 'intent-matrix'"
+          (click)="setArchetype('intent-matrix')"
+        >
+          🎯 Intent &amp; Semantic Clusters
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="analytics.activeArchetype() === 'devops-cloud'"
+          (click)="setArchetype('devops-cloud')"
+        >
+          ☁️ Cloud &amp; DevOps Telemetry
+        </button>
+      </div>
+
+      <!-- Device Viewport Switcher -->
+      <div class="pill-group viewport-group">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="viewportMode() === 'desktop'"
+          (click)="setViewport('desktop')"
+          title="Desktop 100%"
+        >
+          🖥️ Desktop
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="viewportMode() === 'tablet'"
+          (click)="setViewport('tablet')"
+          title="Tablet 768px"
+        >
+          📱 Tablet
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="viewportMode() === 'mobile'"
+          (click)="setViewport('mobile')"
+          title="Mobile 375px"
+        >
+          📲 Mobile
+        </button>
+      </div>
+
+      <!-- Time Range Switcher -->
+      <div class="pill-group timerange-group">
+        <button type="button" class="pill-btn" [class.active]="analytics.timeRange() === 'today'" (click)="setTimeRange('today')">Today</button>
+        <button type="button" class="pill-btn" [class.active]="analytics.timeRange() === '7d'" (click)="setTimeRange('7d')">7D</button>
+        <button type="button" class="pill-btn" [class.active]="analytics.timeRange() === '30d'" (click)="setTimeRange('30d')">30D</button>
+        <button type="button" class="pill-btn" [class.active]="analytics.timeRange() === 'quarter'" (click)="setTimeRange('quarter')">Quarter</button>
+      </div>
+
+      <!-- Mode Switcher: Advanced | Normal -->
+      <div class="pill-group viewmode-group" role="group" aria-label="Dashboard complexity mode">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="viewMode() === 'advanced'"
+          (click)="setViewMode('advanced')"
+          title="Real-time streaming telemetry & advanced cards"
+        >
+          ⚡ Advanced
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="viewMode() === 'normal'"
+          (click)="setViewMode('normal')"
+          title="Standard analytics overview"
+        >
+          ✨ Normal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN DASHBOARD WORKSPACE (RESPONSIVE VIEWPORT CONTAINER)
+       ======================================================== -->
+  <main
+    class="dashboard-viewport-stage"
+    [class.stage-desktop]="viewportMode() === 'desktop'"
+    [class.stage-tablet]="viewportMode() === 'tablet'"
+    [class.stage-mobile]="viewportMode() === 'mobile'"
+  >
+    <!-- Real-Time Live Streaming Telemetry Strip (Advanced Mode) -->
+    @if (viewMode() === 'advanced') {
+      <section class="live-telemetry-strip" aria-label="Real-time streaming telemetry">
+        <div class="strip-status-col">
+          <button
+            type="button"
+            class="stream-toggle-btn font-mono"
+            [class.paused]="!isStreaming()"
+            (click)="toggleStreaming()"
+            [attr.aria-pressed]="isStreaming()"
+            title="Toggle real-time 1.8s telemetry stream"
+          >
+            <span class="stream-dot" [class.is-live]="isStreaming()"></span>
+            <span>{{ isStreaming() ? 'LIVE' : 'PAUSED' }}</span>
+            <span class="stream-rate">1.8s</span>
+          </button>
+        </div>
+
+        <div class="strip-metrics-grid">
+          <div class="strip-kpi">
+            <span class="kpi-label font-mono">ACTIVE VOICE CALLS</span>
+            <span class="kpi-value font-mono">{{ activeVoiceCalls() }}</span>
+          </div>
+          <div class="strip-kpi">
+            <span class="kpi-label font-mono">REQUESTS / SEC</span>
+            <span class="kpi-value font-mono">{{ requestsPerSec() | number }}</span>
+          </div>
+          <div class="strip-kpi">
+            <span class="kpi-label font-mono">P99 LATENCY</span>
+            <span class="kpi-value font-mono">{{ p99LatencyMs() }}<small>ms</small></span>
+          </div>
+          <div class="strip-kpi">
+            <span class="kpi-label font-mono">ORDER THROUGHPUT</span>
+            <span class="kpi-value font-mono">{{ orderThroughput() }}<small>/s</small></span>
+          </div>
+        </div>
+      </section>
+    }
+    <!-- ========================================================
+         ARCHETYPE 1: VOICE AI TELEMETRY
+         ======================================================== -->
+    @if (analytics.activeArchetype() === 'voice-ai') {
+      <div class="dashboard-grid voice-ai-grid">
+        <!-- 1. Call Volume Trend (Spline Area Curve) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Call volume trend</h3>
+              <span class="card-sub">Recorded human-agent calls per day</span>
+            </div>
+            <div class="card-head-right">
+              <div class="head-legend">
+                <span class="legend-dot dot-pink"></span><span class="legend-lbl">Recorded</span>
+                <span class="legend-dot dot-cyan"></span><span class="legend-lbl">Resolved</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Call volume trend" (click)="openBigScreen('call-volume')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Call volume trend JSON" (click)="exportCardJson('call-volume')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-canvas-box">
+            <svg viewBox="0 0 640 180" class="fluid-chart-svg" data-graph-id="call-volume">
+              <defs>
+                <linearGradient id="volGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f72585" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#f72585" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <line x1="30" y1="40" x2="610" y2="40" stroke="rgba(255,255,255,0.06)" />
+              <line x1="30" y1="90" x2="610" y2="90" stroke="rgba(255,255,255,0.06)" />
+              <line x1="30" y1="140" x2="610" y2="140" stroke="rgba(255,255,255,0.06)" />
+              <path [attr.d]="getSplineAreaPath()" fill="url(#volGrad)" />
+              <path [attr.d]="getSplinePath('recorded')" fill="none" stroke="#f72585" stroke-width="2.5" />
+              <path [attr.d]="getSplinePath('resolved')" fill="none" stroke="#00ffff" stroke-dasharray="4 4" stroke-width="2" />
+              @for (pt of getSplineCoords('recorded'); track pt.date) {
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.y"
+                  r="3.5"
+                  fill="#f72585"
+                  stroke="#0f131d"
+                  stroke-width="1.5"
+                  (mouseenter)="onPointHover($event, pt.date, pt.val + ' recorded')"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+            </svg>
+            <div class="chart-x-axis font-mono">
+              @for (pt of analytics.callVolumePoints(); track pt.date) {
+                <span>{{ pt.date }}</span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Ingestion Pipeline (Horizontal Progress Stages) -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Ingestion pipeline</h3>
+              <span class="card-sub">From CPaaS storage to speech-to-text</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Ingestion pipeline" (click)="openBigScreen('pipeline')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Ingestion pipeline JSON" (click)="exportCardJson('pipeline')">⬇</button>
+            </div>
+          </div>
+
+          <div class="pipeline-stack">
+            @for (stage of analytics.pipelineStages(); track stage.id) {
+              <div class="pipeline-item">
+                <div class="pipeline-labels font-mono">
+                  <span class="stage-name">{{ stage.label }}</span>
+                  <span class="stage-metric" [style.color]="stage.color">{{ stage.formatted }} <span class="pct">({{ stage.percentage }}%)</span></span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" [style.width.%]="stage.percentage" [style.background]="stage.color || '#f72585'"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- 3. When Customers Call (2D Heatmap Grid) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">When customers call</h3>
+              <span class="card-sub">Call density by weekday and hour</span>
+            </div>
+            <div class="card-head-right">
+              <div class="peak-badge font-mono">
+                <span>🔥 Peak: Mon 11:00-12:00</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand When customers call" (click)="openBigScreen('heatmap')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export When customers call JSON" (click)="exportCardJson('heatmap')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="heatmap-matrix-box">
+            <div class="heatmap-grid">
+              @for (cell of heatmapCells(); track $index) {
+                <div
+                  class="heatmap-cell"
+                  [style.backgroundColor]="'rgba(247, 37, 133, ' + cell.intensity + ')'"
+                  (mouseenter)="onPointHover($event, cell.day + ' ' + cell.hour + ':00', cell.value + ' calls')"
+                  (mouseleave)="onPointLeave()"
+                ></div>
+              }
+            </div>
+            <div class="heatmap-hours-axis font-mono">
+              <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Calls by Queue (Donut Chart with Center KPI) -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Calls by queue</h3>
+              <span class="card-sub">Queue breakdown</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Calls by queue" (click)="openBigScreen('queues')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Calls by queue JSON" (click)="exportCardJson('queues')">⬇</button>
+            </div>
+          </div>
+
+          <div class="donut-chart-box">
+            <div class="svg-donut-wrapper">
+              <svg viewBox="0 0 120 120" class="donut-svg" data-graph-id="queues">
+                @for (slice of analytics.queueDonutSlices(); track slice.label; let idx = $index) {
+                  <circle
+                    cx="60" cy="60" r="45"
+                    fill="transparent"
+                    [attr.stroke]="slice.color"
+                    stroke-width="16"
+                    [attr.stroke-dasharray]="getDonutOffset(idx).strokeDasharray"
+                    [attr.stroke-dashoffset]="getDonutOffset(idx).strokeDashoffset"
+                  />
+                }
+              </svg>
+              <div class="donut-center-kpi font-mono">
+                <span class="kpi-num">23.9k</span>
+                <span class="kpi-tag">calls by queue</span>
+              </div>
+            </div>
+
+            <div class="donut-legend-grid font-mono">
+              @for (slice of analytics.queueDonutSlices(); track slice.label) {
+                <div class="donut-legend-item">
+                  <span class="dot-swatch" [style.background]="slice.color"></span>
+                  <span class="slice-name">{{ slice.label }}</span>
+                  <span class="slice-val">{{ slice.percentage }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Languages Spoken (Bar Chart) -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Languages spoken</h3>
+              <span class="card-sub">Detected caller primary language</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Languages spoken" (click)="openBigScreen('languages')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Languages spoken JSON" (click)="exportCardJson('languages')">⬇</button>
+            </div>
+          </div>
+
+          <div class="bars-stack">
+            @for (lang of analytics.languageBars(); track lang.id) {
+              <div class="bar-item">
+                <div class="bar-labels font-mono">
+                  <span>{{ lang.label }}</span>
+                  <span [style.color]="lang.color">{{ lang.formatted }}</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="lang.percentage" [style.background]="lang.color"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- 6. Top Human Agents (Leaderboard) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Top human agents</h3>
+              <span class="card-sub">Calls handled &amp; first-contact resolution rates</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Top human agents" (click)="openBigScreen('top-agents')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Top human agents JSON" (click)="exportCardJson('top-agents')">⬇</button>
+            </div>
+          </div>
+
+          <div class="agent-leaderboard font-mono">
+            <div class="agent-row">
+              <span class="agent-rank">1</span>
+              <div class="agent-avatar">PS</div>
+              <div class="agent-details">
+                <span class="agent-name">Priya Sharma</span>
+                <span class="agent-stats">92.4% FCR • 5m 10s • ★ 4.9</span>
+              </div>
+              <div class="agent-meter-box">
+                <div class="meter-bar"><div class="meter-fill" style="width: 95%;"></div></div>
+                <span class="agent-vol">3.5k</span>
+              </div>
+            </div>
+
+            <div class="agent-row">
+              <span class="agent-rank">2</span>
+              <div class="agent-avatar">RV</div>
+              <div class="agent-details">
+                <span class="agent-name">Rahul Verma</span>
+                <span class="agent-stats">87.5% FCR • 5m 45s • ★ 4.8</span>
+              </div>
+              <div class="agent-meter-box">
+                <div class="meter-bar"><div class="meter-fill" style="width: 88%;"></div></div>
+                <span class="agent-vol">3.3k</span>
+              </div>
+            </div>
+
+            <div class="agent-row">
+              <span class="agent-rank">3</span>
+              <div class="agent-avatar">AR</div>
+              <div class="agent-details">
+                <span class="agent-name">Anitha Reddy</span>
+                <span class="agent-stats">90.1% FCR • 5m 02s • ★ 4.9</span>
+              </div>
+              <div class="agent-meter-box">
+                <div class="meter-bar"><div class="meter-fill" style="width: 84%;"></div></div>
+                <span class="agent-vol">3.1k</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        @if (viewMode() === 'advanced') {
+          <!-- 7. Live Order & Call Stream Feed (Real-Time Advanced Card) -->
+          <section class="dash-card card-span-2 live-stream-card">
+            <div class="card-head">
+              <div class="head-info">
+                <h3 class="card-title">Live Order &amp; Call Stream Feed</h3>
+                <span class="card-sub">Real-time incoming Voice AI sessions, intents &amp; order events</span>
+              </div>
+              <div class="card-head-right">
+                <span class="live-feed-pill font-mono" [class.paused]="!isStreaming()">
+                  <span class="stream-dot" [class.is-live]="isStreaming()"></span>
+                  {{ isStreaming() ? 'STREAMING' : 'PAUSED' }}
+                </span>
+                <div class="card-actions">
+                  <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Live Order & Call Stream Feed" (click)="openBigScreen('live-stream-feed')">⛶</button>
+                  <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Live Order & Call Stream Feed JSON" (click)="exportCardJson('live-stream-feed')">⬇</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stream-feed-list">
+              @for (evt of liveStreamEvents(); track evt.id) {
+                <div class="stream-feed-row">
+                  <span class="feed-pulse-dot" [class.is-live]="isStreaming()" [attr.data-status]="evt.status"></span>
+                  <span class="feed-time font-mono">{{ evt.timestamp }}</span>
+                  <span class="feed-type-badge font-mono" [attr.data-type]="evt.type">{{ evt.type }}</span>
+                  <span class="feed-channel font-mono">{{ evt.channel }}</span>
+                  <span class="feed-summary">{{ evt.summary }}</span>
+                  <span class="feed-metric font-mono">{{ evt.metric }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- 7. ABHI Multi-Agent Capability Radar (6-Axis Spider Graph) -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">ABHI Multi-Agent Capability Radar</h3>
+              <span class="card-sub">6-axis benchmark: ABHI Core vs. Baseline Swarm</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand ABHI Multi-Agent Capability Radar" (click)="openBigScreen('agent-swarm-radar')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export ABHI Multi-Agent Capability Radar JSON" (click)="exportCardJson('agent-swarm-radar')">⬇</button>
+            </div>
+          </div>
+
+          <div class="chart-canvas-box">
+            <svg viewBox="0 0 260 230" class="fluid-chart-svg" data-graph-id="agent-swarm-radar">
+              <circle cx="130" cy="115" r="76" fill="none" stroke="rgba(255,255,255,0.08)" />
+              <circle cx="130" cy="115" r="50" fill="none" stroke="rgba(255,255,255,0.06)" />
+              <circle cx="130" cy="115" r="25" fill="none" stroke="rgba(255,255,255,0.05)" />
+              @for (ax of swarmRadarAxes(); track ax.label) {
+                <line x1="130" y1="115" [attr.x2]="ax.x" [attr.y2]="ax.y" stroke="rgba(255,255,255,0.08)" />
+                <text [attr.x]="ax.lx" [attr.y]="ax.ly" text-anchor="middle" fill="currentColor" font-size="8" class="font-mono" opacity="0.75">{{ ax.label }}</text>
+              }
+              <polygon [attr.points]="swarmRadarBasePolygon()" fill="rgba(168,85,247,0.16)" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="3 3" />
+              <polygon [attr.points]="swarmRadarAbhiPolygon()" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2" />
+              @for (ax of swarmRadarAxes(); track ax.label) {
+                <circle
+                  [attr.cx]="ax.x"
+                  [attr.cy]="ax.y"
+                  r="3.5"
+                  fill="#00f0ff"
+                  (mouseenter)="onPointHover($event, ax.label, 'ABHI: ' + ax.abhiScore + '% | Base: ' + ax.baseScore + '%')"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+            </svg>
+          </div>
+        </section>
+
+        <!-- 8. Neural & Swarm Throughput Graph (Multi-Series Bar + Trend) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Neural &amp; Swarm Throughput Graph</h3>
+              <span class="card-sub">Hourly execution across Qwen-2.5, DeepSeek-R1 &amp; MCP Workers</span>
+            </div>
+            <div class="card-head-right">
+              <div class="head-legend">
+                <span class="legend-dot dot-cyan"></span><span class="legend-lbl">Qwen-2.5</span>
+                <span class="legend-dot dot-pink"></span><span class="legend-lbl">DeepSeek-R1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Neural and Swarm Throughput Graph" (click)="openBigScreen('quantum-throughput')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Neural and Swarm Throughput Graph JSON" (click)="exportCardJson('quantum-throughput')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-canvas-box">
+            <svg viewBox="0 0 600 180" class="fluid-chart-svg" data-graph-id="quantum-throughput">
+              <line x1="30" y1="40" x2="570" y2="40" stroke="rgba(255,255,255,0.06)" />
+              <line x1="30" y1="90" x2="570" y2="90" stroke="rgba(255,255,255,0.06)" />
+              <line x1="30" y1="140" x2="570" y2="140" stroke="rgba(255,255,255,0.08)" />
+              @for (b of quantumThroughputBars(); track b.slot; let i = $index) {
+                <rect
+                  [attr.x]="55 + i * 86"
+                  [attr.y]="140 - b.qwen * 1.1"
+                  width="18"
+                  [attr.height]="b.qwen * 1.1"
+                  rx="3"
+                  fill="#00f0ff"
+                  opacity="0.88"
+                  (mouseenter)="onPointHover($event, b.slot + ' Qwen-2.5', b.qwen + 'k ops/hr')"
+                  (mouseleave)="onPointLeave()"
+                />
+                <rect
+                  [attr.x]="76 + i * 86"
+                  [attr.y]="140 - b.deepseek * 1.1"
+                  width="18"
+                  [attr.height]="b.deepseek * 1.1"
+                  rx="3"
+                  fill="#f72585"
+                  opacity="0.85"
+                  (mouseenter)="onPointHover($event, b.slot + ' DeepSeek-R1', b.deepseek + 'k ops/hr')"
+                  (mouseleave)="onPointLeave()"
+                />
+                <rect
+                  [attr.x]="97 + i * 86"
+                  [attr.y]="140 - b.mcp * 1.1"
+                  width="18"
+                  [attr.height]="b.mcp * 1.1"
+                  rx="3"
+                  fill="#a855f7"
+                  opacity="0.82"
+                  (mouseenter)="onPointHover($event, b.slot + ' MCP Workers', b.mcp + 'k ops/hr')"
+                  (mouseleave)="onPointLeave()"
+                />
+                <text [attr.x]="85 + i * 86" y="160" text-anchor="middle" fill="currentColor" font-size="10" class="font-mono" opacity="0.65">{{ b.slot }}</text>
+              }
+            </svg>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ========================================================
+         ARCHETYPE 2: INTELLIGENCE & SENTIMENT ANALYTICS
+         ======================================================== -->
+    @else if (analytics.activeArchetype() === 'intelligence') {
+      <div class="dashboard-grid intelligence-grid">
+        <!-- 1. Intelligence Funnel -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Intelligence funnel</h3>
+              <span class="card-sub">How much of the call corpus becomes usable knowledge</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Intelligence funnel" (click)="openBigScreen('funnel')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Intelligence funnel JSON" (click)="exportCardJson('funnel')">⬇</button>
+            </div>
+          </div>
+
+          <div class="funnel-display-box font-mono">
+            @for (tier of analytics.intelligenceFunnel(); track tier.stage) {
+              <div class="funnel-tier" [style.width.%]="tier.percentage" [style.background]="tier.color">
+                <span class="funnel-label">{{ tier.label }}</span>
+                <span class="funnel-pct">{{ tier.percentage }}%</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- 2. Customer Sentiment Streamgraph -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Customer sentiment</h3>
+              <span class="card-sub">Share of calls by end-of-call sentiment</span>
+            </div>
+            <div class="card-head-right">
+              <div class="sentiment-legend font-mono">
+                <span class="dot-pos"></span> Positive
+                <span class="dot-neu"></span> Neutral
+                <span class="dot-neg"></span> Negative
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Customer sentiment" (click)="openBigScreen('sentiment')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Customer sentiment JSON" (click)="exportCardJson('sentiment')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sentiment-stream-box">
+            <svg viewBox="0 0 640 180" class="fluid-chart-svg">
+              <path d="M 30 70 C 130 65, 230 75, 330 68 C 430 62, 530 72, 610 68 L 610 130 C 530 135, 430 128, 330 132 C 230 136, 130 125, 30 130 Z" fill="rgba(148, 163, 184, 0.25)" />
+              <path d="M 30 130 C 130 125, 230 136, 330 132 C 430 128, 530 135, 610 130 L 610 170 L 30 170 Z" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="2" />
+              <path d="M 30 30 C 130 35, 230 25, 330 32 C 430 38, 530 28, 610 32 L 610 68 C 530 72, 430 62, 330 68 C 230 75, 130 65, 30 70 Z" fill="rgba(244, 63, 94, 0.35)" stroke="#f43f5e" stroke-width="1.5" />
+            </svg>
+            <div class="chart-x-axis font-mono">
+              <span>29 Oct</span><span>03 Nov</span><span>08 Nov</span><span>13 Nov</span><span>18 Nov</span><span>23 Nov</span><span>27 Nov</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Talk-Time Balance Donut Gauge -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Talk-time balance</h3>
+              <span class="card-sub">Who speaks during a typical call</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Talk-time balance" (click)="openBigScreen('talk-time')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Talk-time balance JSON" (click)="exportCardJson('talk-time')">⬇</button>
+            </div>
+          </div>
+
+          <div class="donut-chart-box">
+            <div class="svg-donut-wrapper">
+              <svg viewBox="0 0 120 120" class="donut-svg">
+                <circle cx="60" cy="60" r="45" fill="transparent" stroke="#f72585" stroke-width="16" stroke-dasharray="130 282" stroke-dashoffset="0" />
+                <circle cx="60" cy="60" r="45" fill="transparent" stroke="#00f5d4" stroke-width="16" stroke-dasharray="90 282" stroke-dashoffset="-130" />
+                <circle cx="60" cy="60" r="45" fill="transparent" stroke="#7928ca" stroke-width="16" stroke-dasharray="62 282" stroke-dashoffset="-220" />
+              </svg>
+              <div class="donut-center-kpi font-mono">
+                <span class="kpi-num">46%</span>
+                <span class="kpi-tag">agent talk share</span>
+              </div>
+            </div>
+
+            <div class="donut-legend-grid font-mono">
+              <div class="donut-legend-item"><span class="dot-swatch" style="background: #f72585;"></span> Agent (46%)</div>
+              <div class="donut-legend-item"><span class="dot-swatch" style="background: #00f5d4;"></span> Customer (32%)</div>
+              <div class="donut-legend-item"><span class="dot-swatch" style="background: #7928ca;"></span> Silence (22%)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Entities Extracted (Horizontal Bars) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Entities extracted</h3>
+              <span class="card-sub">Billing facts detected by NLP pipeline</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Entities extracted" (click)="openBigScreen('entities')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Entities extracted JSON" (click)="exportCardJson('entities')">⬇</button>
+            </div>
+          </div>
+
+          <div class="bars-stack">
+            <div class="bar-item">
+              <div class="bar-labels font-mono"><span>Account no</span><span style="color: #f72585;">13.4k</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 95%; background: #f72585;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels font-mono"><span>Amount</span><span style="color: #f43f5e;">11.6k</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 82%; background: #f43f5e;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels font-mono"><span>Date</span><span style="color: #00f5d4;">10.5k</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 74%; background: #00f5d4;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels font-mono"><span>Invoice ID</span><span style="color: #7928ca;">5.4k</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 38%; background: #7928ca;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels font-mono"><span>Payment ref</span><span style="color: #00ffff;">4.4k</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width: 31%; background: #00ffff;"></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ========================================================
+         ARCHETYPE 3: INTENT & SEMANTIC CLUSTERS
+         ======================================================== -->
+    @else if (analytics.activeArchetype() === 'intent-matrix') {
+      <div class="dashboard-grid intent-grid">
+        <!-- 1. Intent Priority Matrix -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Intent priority matrix</h3>
+              <span class="card-sub">Bubble size = call volume. Top-right quadrant is where the VoiceBot starts.</span>
+            </div>
+            <div class="card-head-right">
+              <div class="quadrant-badge font-mono">
+                <span class="quad-green">AUTOMATE FIRST ⚡</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Intent priority matrix" (click)="openBigScreen('intents')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Intent priority matrix JSON" (click)="exportCardJson('intents')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="scatter-matrix-box">
+            <svg viewBox="0 0 640 220" class="scatter-svg">
+              <rect x="320" y="20" width="290" height="90" fill="rgba(16, 185, 129, 0.08)" stroke="rgba(16, 185, 129, 0.3)" stroke-dasharray="4 4" rx="8" />
+              <line x1="40" y1="200" x2="610" y2="200" stroke="rgba(255,255,255,0.1)" />
+              <line x1="40" y1="20" x2="40" y2="200" stroke="rgba(255,255,255,0.1)" />
+
+              @for (b of analytics.intentBubbles(); track b.id) {
+                <circle
+                  [attr.cx]="40 + (b.x / 100) * 560"
+                  [attr.cy]="200 - (b.y / 100) * 170"
+                  [attr.r]="b.size / 2"
+                  [attr.fill]="b.color + 'aa'"
+                  [attr.stroke]="b.color"
+                  stroke-width="2"
+                  class="scatter-bubble"
+                  (mouseenter)="onPointHover($event, b.label, 'Automation: ' + b.y + '% • Volume: ' + b.x + 'k')"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+            </svg>
+            <div class="matrix-axis-labels font-mono">
+              <span>← Low Feasibility</span>
+              <span>CALL VOLUME INTENSITY →</span>
+              <span>High Feasibility 95%+ ↑</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Example Intents -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Example intents</h3>
+              <span class="card-sub">High volume • High automation fit</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Example intents" (click)="openBigScreen('example-intents')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Example intents JSON" (click)="exportCardJson('example-intents')">⬇</button>
+            </div>
+          </div>
+
+          <div class="intents-ranked-list font-mono">
+            <div class="intent-row">
+              <span class="intent-rank">1</span>
+              <div class="intent-meta">
+                <span class="intent-title">Outstanding bill enquiry</span>
+                <span class="intent-sub">3.6k calls • 15.2% of volume</span>
+              </div>
+              <span class="intent-score sc-94">94%</span>
+            </div>
+
+            <div class="intent-row">
+              <span class="intent-rank">2</span>
+              <div class="intent-meta">
+                <span class="intent-title">Payment status</span>
+                <span class="intent-sub">2.9k calls • 12.1% of volume</span>
+              </div>
+              <span class="intent-score sc-91">91%</span>
+            </div>
+
+            <div class="intent-row">
+              <span class="intent-rank">3</span>
+              <div class="intent-meta">
+                <span class="intent-title">Bill amount explanation</span>
+                <span class="intent-sub">2.6k calls • 10.8% of volume</span>
+              </div>
+              <span class="intent-score sc-78">78%</span>
+            </div>
+
+            <div class="intent-row">
+              <span class="intent-rank">4</span>
+              <div class="intent-meta">
+                <span class="intent-title">Previous invoice request</span>
+                <span class="intent-sub">2.3k calls • 9.4% of volume</span>
+              </div>
+              <span class="intent-score sc-96">96%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Intent Categories (Treemap Mosaic) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Intent categories (Treemap Voronoi Mosaic)</h3>
+              <span class="card-sub">Share of volume by category</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Intent categories" (click)="openBigScreen('treemap')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Intent categories JSON" (click)="exportCardJson('treemap')">⬇</button>
+            </div>
+          </div>
+
+          <div class="treemap-mosaic-container font-mono">
+            <div class="treemap-tile tile-billing" style="flex: 4.8; background: #f72585;">
+              <span class="tile-title">Billing (48%)</span>
+              <span class="tile-desc">Outstanding bills, invoice PDF</span>
+            </div>
+            <div class="treemap-tile tile-payments" style="flex: 2.4; background: #fb7185;">
+              <span class="tile-title">Payments (24%)</span>
+              <span class="tile-desc">Payment status, Auto-pay</span>
+            </div>
+            <div class="treemap-tile tile-plans" style="flex: 1.4; background: #00f5d4; color: #000;">
+              <span class="tile-title">Plans (14%)</span>
+              <span class="tile-desc">Data balance, Packs</span>
+            </div>
+            <div class="treemap-tile tile-account" style="flex: 0.8; background: #38bdf8; color: #000;">
+              <span class="tile-title">Account (8%)</span>
+            </div>
+            <div class="treemap-tile tile-tech" style="flex: 0.6; background: #a855f7;">
+              <span class="tile-title">Tech (6%)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Semantic Clusters -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Semantic clusters</h3>
+              <span class="card-sub">Similar queries grouped by meaning (2D projection)</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Semantic clusters" (click)="openBigScreen('semantic-clusters')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Semantic clusters JSON" (click)="exportCardJson('semantic-clusters')">⬇</button>
+            </div>
+          </div>
+
+          <div class="clusters-scatter-box">
+            <svg viewBox="0 0 320 180" class="cluster-svg">
+              @for (c of analytics.semanticClusters(); track $index) {
+                <circle
+                  [attr.cx]="(c.x / 100) * 300 + 10"
+                  [attr.cy]="(c.y / 100) * 160 + 10"
+                  r="4.5"
+                  [attr.fill]="c.color"
+                  class="cluster-dot"
+                  (mouseenter)="onPointHover($event, c.cluster, c.label)"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+            </svg>
+            <div class="cluster-legend font-mono">
+              <span style="color: #f72585;">● Billing</span>
+              <span style="color: #00ffff;">● Payments</span>
+              <span style="color: #d4af37;">● Technical</span>
+              <span style="color: #10b981;">● Plans</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. From Queue to Intent (SVG Sankey Flow Diagram) -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">From queue to intent</h3>
+              <span class="card-sub">Curved flow ribbons connecting Queues → Categories → Intents</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand From queue to intent" (click)="openBigScreen('sankey')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export From queue to intent JSON" (click)="exportCardJson('sankey')">⬇</button>
+            </div>
+          </div>
+
+          <div class="sankey-flow-box">
+            <svg viewBox="0 0 640 240" class="sankey-svg" data-graph-id="sankey">
+              <text x="64" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">QUEUES</text>
+              <text x="320" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">CATEGORIES</text>
+              <text x="576" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">TOP INTENTS</text>
+
+              @for (link of analytics.sankeyFlowLinks(); track link.id) {
+                <path
+                  [attr.d]="getSankeyRibbonPath(link)"
+                  fill="none"
+                  [attr.stroke]="link.color"
+                  [attr.stroke-width]="link.thickness"
+                  stroke-opacity="0.35"
+                  class="sankey-ribbon"
+                  (mouseenter)="onPointHover($event, link.sourceLabel + ' → ' + link.targetLabel, link.volume)"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+
+              <rect x="16" y="24" width="102" height="44" rx="5" fill="rgba(247,37,133,0.22)" stroke="#f72585" stroke-width="1.2" />
+              <text x="67" y="45" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Billing Queue</text>
+              <text x="67" y="58" fill="#f72585" font-size="8.5" font-family="monospace" text-anchor="middle">46.8%</text>
+
+              <rect x="16" y="78" width="102" height="36" rx="5" fill="rgba(251,113,133,0.2)" stroke="#fb7185" stroke-width="1.2" />
+              <text x="67" y="96" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Payments</text>
+              <text x="67" y="108" fill="#fb7185" font-size="8.5" font-family="monospace" text-anchor="middle">20.1%</text>
+
+              <rect x="16" y="130" width="102" height="36" rx="5" fill="rgba(0,245,212,0.18)" stroke="#00f5d4" stroke-width="1.2" />
+              <text x="67" y="148" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Plans Queue</text>
+              <text x="67" y="160" fill="#00f5d4" font-size="8.5" font-family="monospace" text-anchor="middle">14.2%</text>
+
+              <rect x="16" y="178" width="102" height="36" rx="5" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.2" />
+              <text x="67" y="196" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Tech Support</text>
+              <text x="67" y="208" fill="#38bdf8" font-size="8.5" font-family="monospace" text-anchor="middle">18.9%</text>
+
+              <rect x="304" y="24" width="32" height="44" rx="4" fill="#f72585" fill-opacity="0.8" />
+              <text x="320" y="78" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Billing</text>
+
+              <rect x="304" y="84" width="32" height="36" rx="4" fill="#fb7185" fill-opacity="0.8" />
+              <text x="320" y="130" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Pay Ops</text>
+
+              <rect x="304" y="140" width="32" height="32" rx="4" fill="#00f5d4" fill-opacity="0.8" />
+              <text x="320" y="182" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Plans</text>
+
+              <rect x="304" y="190" width="32" height="28" rx="4" fill="#38bdf8" fill-opacity="0.8" />
+              <text x="320" y="228" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Tech</text>
+
+              <rect x="522" y="18" width="104" height="24" rx="4" fill="rgba(247,37,133,0.22)" stroke="#f72585" stroke-width="1" />
+              <text x="574" y="33" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Outstanding bill</text>
+
+              <rect x="522" y="54" width="104" height="24" rx="4" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="1" />
+              <text x="574" y="69" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Invoice PDF</text>
+
+              <rect x="522" y="92" width="104" height="24" rx="4" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1" />
+              <text x="574" y="107" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Payment status</text>
+
+              <rect x="522" y="128" width="104" height="24" rx="4" fill="rgba(212,175,55,0.22)" stroke="#d4af37" stroke-width="1" />
+              <text x="574" y="143" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Auto-pay setup</text>
+
+              <rect x="522" y="164" width="104" height="24" rx="4" fill="rgba(0,245,212,0.2)" stroke="#00f5d4" stroke-width="1" />
+              <text x="574" y="179" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">5G Data pack</text>
+
+              <rect x="522" y="200" width="104" height="24" rx="4" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1" />
+              <text x="574" y="215" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">eSIM / Network</text>
+            </svg>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ========================================================
+         ARCHETYPE 4: CLOUD & DEVOPS TELEMETRY
+         ======================================================== -->
+    @else if (analytics.activeArchetype() === 'devops-cloud') {
+      <div class="dashboard-grid devops-grid">
+        <!-- 1. CPU & Memory Multi-Line Sparkline -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">CPU &amp; Memory Telemetry</h3>
+              <span class="card-sub">Kubernetes cluster compute &amp; heap utilization (%)</span>
+            </div>
+            <div class="card-head-right">
+              <div class="head-legend">
+                <span class="legend-dot dot-cyan"></span><span class="legend-lbl">CPU %</span>
+                <span class="legend-dot dot-pink"></span><span class="legend-lbl">Memory %</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand CPU & Memory Telemetry" (click)="openBigScreen('devops-cpu')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export CPU & Memory Telemetry JSON" (click)="exportCardJson('devops-cpu')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-canvas-box">
+            <svg viewBox="0 0 640 180" class="fluid-chart-svg" data-graph-id="devops-cpu">
+              <defs>
+                <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.25"></stop>
+                  <stop offset="100%" stop-color="#00f5d4" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <line x1="28" y1="40" x2="612" y2="40" stroke="rgba(255,255,255,0.06)" />
+              <line x1="28" y1="90" x2="612" y2="90" stroke="rgba(255,255,255,0.06)" />
+              <line x1="28" y1="140" x2="612" y2="140" stroke="rgba(255,255,255,0.06)" />
+              <path [attr.d]="getDevOpsAreaPath()" fill="url(#cpuGrad)" />
+              <path [attr.d]="getDevOpsSplinePath('cpu')" fill="none" stroke="#00f5d4" stroke-width="2.5" />
+              <path [attr.d]="getDevOpsSplinePath('memory')" fill="none" stroke="#f72585" stroke-dasharray="5 4" stroke-width="2" />
+              @for (pt of getDevOpsCoords('cpu'); track pt.time) {
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.y"
+                  r="3.5"
+                  fill="#00f5d4"
+                  stroke="#0f131d"
+                  stroke-width="1.5"
+                  (mouseenter)="onPointHover($event, pt.time, 'CPU: ' + pt.val + '%')"
+                  (mouseleave)="onPointLeave()"
+                />
+              }
+            </svg>
+            <div class="chart-x-axis font-mono">
+              @for (pt of analytics.devopsTelemetryPoints(); track pt.time) {
+                <span>{{ pt.time }}</span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Service Mesh Uptime Donut -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Service Mesh Uptime</h3>
+              <span class="card-sub">Envoy / Istio SLA status</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Service Mesh Uptime" (click)="openBigScreen('devops-uptime')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Service Mesh Uptime JSON" (click)="exportCardJson('devops-uptime')">⬇</button>
+            </div>
+          </div>
+
+          <div class="donut-chart-box">
+            <div class="svg-donut-wrapper">
+              <svg viewBox="0 0 120 120" class="donut-svg" data-graph-id="devops-uptime">
+                @for (slice of analytics.devopsUptimeSlices(); track slice.label; let idx = $index) {
+                  <circle
+                    cx="60" cy="60" r="45"
+                    fill="transparent"
+                    [attr.stroke]="slice.color"
+                    stroke-width="16"
+                    [attr.stroke-dasharray]="getUptimeDonutOffset(idx).strokeDasharray"
+                    [attr.stroke-dashoffset]="getUptimeDonutOffset(idx).strokeDashoffset"
+                  />
+                }
+              </svg>
+              <div class="donut-center-kpi font-mono">
+                <span class="kpi-num">99.98%</span>
+                <span class="kpi-tag">mesh uptime</span>
+              </div>
+            </div>
+
+            <div class="donut-legend-grid font-mono">
+              @for (slice of analytics.devopsUptimeSlices(); track slice.label) {
+                <div class="donut-legend-item">
+                  <span class="dot-swatch" [style.background]="slice.color"></span>
+                  <span class="slice-name">{{ slice.label }}</span>
+                  <span class="slice-val">{{ slice.percentage }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. API Latency Distribution Histogram -->
+        <section class="dash-card">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">API Latency Distribution</h3>
+              <span class="card-sub">p50: 34ms • p95: 112ms • p99: 182ms</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand API Latency Distribution" (click)="openBigScreen('devops-latency')">⛶</button>
+              <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export API Latency Distribution JSON" (click)="exportCardJson('devops-latency')">⬇</button>
+            </div>
+          </div>
+
+          <div class="latency-histogram-box font-mono">
+            <div class="histogram-bars">
+              @for (b of analytics.devopsLatencyBuckets(); track b.id) {
+                <div
+                  class="histogram-col"
+                  (mouseenter)="onPointHover($event, b.bucket, b.count + ' reqs (' + b.pct + '%)')"
+                  (mouseleave)="onPointLeave()"
+                >
+                  <span class="col-pct">{{ b.pct }}%</span>
+                  <div class="col-track">
+                    <div class="col-fill" [style.height.%]="b.pct * 2" [style.background]="b.color"></div>
+                  </div>
+                  <span class="col-label">{{ b.bucket }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Region Traffic Heatmap -->
+        <section class="dash-card card-span-2">
+          <div class="card-head">
+            <div class="head-info">
+              <h3 class="card-title">Region Traffic Heatmap</h3>
+              <span class="card-sub">Edge RPS density across global availability zones</span>
+            </div>
+            <div class="card-head-right">
+              <div class="peak-badge font-mono">
+                <span>🌐 Peak: ap-south-1 (18.0k RPS)</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Region Traffic Heatmap" (click)="openBigScreen('devops-regions')">⛶</button>
+                <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Region Traffic Heatmap JSON" (click)="exportCardJson('devops-regions')">⬇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="region-heatmap-box">
+            <div class="region-heatmap-grid">
+              @for (cell of regionHeatmapCells(); track $index) {
+                <div
+                  class="region-heat-cell"
+                  [style.backgroundColor]="'rgba(168, 85, 247, ' + cell.intensity + ')'"
+                  (mouseenter)="onPointHover($event, cell.region + ' @ ' + cell.slot, cell.rps + ' req/s')"
+                  (mouseleave)="onPointLeave()"
+                ></div>
+              }
+            </div>
+            <div class="heatmap-hours-axis font-mono">
+              <span>00h</span><span>03h</span><span>06h</span><span>09h</span><span>12h</span><span>15h</span><span>18h</span><span>21h</span>
+            </div>
+          </div>
+        </section>
+
+        @if (viewMode() === 'advanced') {
+          <!-- 5. Real-Time Cluster Auto-Scaler (Real-Time Advanced Card) -->
+          <section class="dash-card card-span-2 autoscaler-card">
+            <div class="card-head">
+              <div class="head-info">
+                <h3 class="card-title">Real-Time Cluster Auto-Scaler</h3>
+                <span class="card-sub">Live Kubernetes HPA pod allocation &amp; CPU/Memory pressure</span>
+              </div>
+              <div class="card-head-right">
+                <span class="live-feed-pill font-mono" [class.paused]="!isStreaming()">
+                  <span class="stream-dot" [class.is-live]="isStreaming()"></span>
+                  {{ isStreaming() ? 'HPA ACTIVE' : 'PAUSED' }}
+                </span>
+                <div class="card-actions">
+                  <button type="button" class="card-action-btn" title="Expand in Big Screen" aria-label="Expand Real-Time Cluster Auto-Scaler" (click)="openBigScreen('devops-autoscaler')">⛶</button>
+                  <button type="button" class="card-action-btn" title="Export JSON" aria-label="Export Real-Time Cluster Auto-Scaler JSON" (click)="exportCardJson('devops-autoscaler')">⬇</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="autoscaler-pool-grid">
+              @for (pool of clusterScalerPools(); track pool.id) {
+                <div class="autoscaler-pool-row">
+                  <div class="pool-row-top">
+                    <span class="pool-name font-mono">{{ pool.name }}</span>
+                    <span class="pool-pods font-mono">{{ pool.activePods }} / {{ pool.maxPods }} pods</span>
+                    <span class="pool-state font-mono" [attr.data-state]="pool.state">{{ pool.state }}</span>
+                  </div>
+                  <div class="pool-gauges">
+                    <div class="gauge-item">
+                      <span class="gauge-lbl font-mono">CPU {{ pool.cpuPct }}%</span>
+                      <div class="gauge-track">
+                        <div class="gauge-fill gauge-cpu" [style.width.%]="pool.cpuPct"></div>
+                      </div>
+                    </div>
+                    <div class="gauge-item">
+                      <span class="gauge-lbl font-mono">MEM {{ pool.memPct }}%</span>
+                      <div class="gauge-track">
+                        <div class="gauge-fill gauge-mem" [style.width.%]="pool.memPct"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- ========================================================
+       CENTERED BIG-SCREEN POPUP MODAL (MAX-WIDTH: 960px)
+       ======================================================== -->
+  @if (expandedCardId(); as cardId) {
+    <div class="big-screen-backdrop" (click)="closeBigScreen()" role="dialog" aria-modal="true">
+      <div class="big-screen-modal" (click)="$event.stopPropagation()">
+        <header class="big-screen-header">
+          <div class="modal-meta">
+            <span class="modal-badge font-mono">{{ getCardMeta(cardId).badge }}</span>
+            <h2 class="modal-title">{{ getCardMeta(cardId).title }}</h2>
+            <p class="modal-sub">{{ getCardMeta(cardId).subtitle }}</p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="modal-action-btn font-mono" (click)="exportCardJson(cardId)" title="Export JSON">
+              ⬇ Export JSON
+            </button>
+            <button type="button" class="modal-close-btn" (click)="closeBigScreen()" aria-label="Close modal">✕</button>
+          </div>
+        </header>
+
+        <div class="big-screen-body">
+          @switch (cardId) {
+            @case ('call-volume') {
+              <div class="modal-legend-bar font-mono">
+                <span><i class="legend-dot dot-pink"></i> Recorded Human-Agent Calls</span>
+                <span><i class="legend-dot dot-cyan"></i> Resolved by Voice AI Agent</span>
+                <span class="legend-metric">Range: {{ analytics.timeRange() | uppercase }}</span>
+              </div>
+              <div class="chart-canvas-box modal-chart-lg">
+                <svg viewBox="0 0 640 180" class="fluid-chart-svg">
+                  <defs>
+                    <linearGradient id="modalVolGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f72585" stop-opacity="0.32"></stop>
+                      <stop offset="100%" stop-color="#f72585" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <line x1="30" y1="40" x2="610" y2="40" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="30" y1="90" x2="610" y2="90" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="30" y1="140" x2="610" y2="140" stroke="rgba(255,255,255,0.08)" />
+                  <path [attr.d]="getSplineAreaPath()" fill="url(#modalVolGrad)" />
+                  <path [attr.d]="getSplinePath('recorded')" fill="none" stroke="#f72585" stroke-width="3" />
+                  <path [attr.d]="getSplinePath('resolved')" fill="none" stroke="#00ffff" stroke-dasharray="5 4" stroke-width="2.2" />
+                  @for (pt of getSplineCoords('recorded'); track pt.date) {
+                    <circle
+                      [attr.cx]="pt.x"
+                      [attr.cy]="pt.y"
+                      r="4.5"
+                      fill="#f72585"
+                      stroke="#0f131d"
+                      stroke-width="2"
+                      (mouseenter)="onPointHover($event, pt.date, pt.val + ' recorded')"
+                      (mouseleave)="onPointLeave()"
+                    />
+                  }
+                </svg>
+                <div class="chart-x-axis font-mono">
+                  @for (pt of analytics.callVolumePoints(); track pt.date) {
+                    <span>{{ pt.date }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('pipeline') {
+              <div class="pipeline-stack modal-stack-lg">
+                @for (stage of analytics.pipelineStages(); track stage.id) {
+                  <div class="pipeline-item">
+                    <div class="pipeline-labels font-mono">
+                      <span class="stage-name">{{ stage.label }}</span>
+                      <span class="stage-metric" [style.color]="stage.color">{{ stage.formatted }} <span class="pct">({{ stage.percentage }}%)</span></span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" [style.width.%]="stage.percentage" [style.background]="stage.color || '#f72585'"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('heatmap') {
+              <div class="heatmap-matrix-box modal-heatmap-lg">
+                <div class="heatmap-grid">
+                  @for (cell of heatmapCells(); track $index) {
+                    <div
+                      class="heatmap-cell"
+                      [style.backgroundColor]="'rgba(247, 37, 133, ' + cell.intensity + ')'"
+                      (mouseenter)="onPointHover($event, cell.day + ' ' + cell.hour + ':00', cell.value + ' calls')"
+                      (mouseleave)="onPointLeave()"
+                    ></div>
+                  }
+                </div>
+                <div class="heatmap-hours-axis font-mono">
+                  <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span>
+                </div>
+              </div>
+            }
+
+            @case ('queues') {
+              <div class="donut-chart-box modal-donut-lg">
+                <div class="svg-donut-wrapper">
+                  <svg viewBox="0 0 120 120" class="donut-svg">
+                    @for (slice of analytics.queueDonutSlices(); track slice.label; let idx = $index) {
+                      <circle
+                        cx="60" cy="60" r="45"
+                        fill="transparent"
+                        [attr.stroke]="slice.color"
+                        stroke-width="16"
+                        [attr.stroke-dasharray]="getDonutOffset(idx).strokeDasharray"
+                        [attr.stroke-dashoffset]="getDonutOffset(idx).strokeDashoffset"
+                      />
+                    }
+                  </svg>
+                  <div class="donut-center-kpi font-mono">
+                    <span class="kpi-num">23.9k</span>
+                    <span class="kpi-tag">calls by queue</span>
+                  </div>
+                </div>
+                <div class="donut-legend-grid font-mono">
+                  @for (slice of analytics.queueDonutSlices(); track slice.label) {
+                    <div class="donut-legend-item">
+                      <span class="dot-swatch" [style.background]="slice.color"></span>
+                      <span class="slice-name">{{ slice.label }}</span>
+                      <span class="slice-val">{{ slice.percentage }}%</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('languages') {
+              <div class="bars-stack modal-stack-lg">
+                @for (lang of analytics.languageBars(); track lang.id) {
+                  <div class="bar-item">
+                    <div class="bar-labels font-mono">
+                      <span>{{ lang.label }}</span>
+                      <span [style.color]="lang.color">{{ lang.formatted }} ({{ lang.percentage }}%)</span>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-fill" [style.width.%]="lang.percentage" [style.background]="lang.color"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('top-agents') {
+              <div class="agent-leaderboard font-mono">
+                <div class="agent-row">
+                  <span class="agent-rank">1</span>
+                  <div class="agent-avatar">PS</div>
+                  <div class="agent-details">
+                    <span class="agent-name">Priya Sharma</span>
+                    <span class="agent-stats">92.4% FCR • 5m 10s • ★ 4.9</span>
+                  </div>
+                  <div class="agent-meter-box">
+                    <div class="meter-bar"><div class="meter-fill" style="width: 95%;"></div></div>
+                    <span class="agent-vol">3.5k</span>
+                  </div>
+                </div>
+                <div class="agent-row">
+                  <span class="agent-rank">2</span>
+                  <div class="agent-avatar">RV</div>
+                  <div class="agent-details">
+                    <span class="agent-name">Rahul Verma</span>
+                    <span class="agent-stats">87.5% FCR • 5m 45s • ★ 4.8</span>
+                  </div>
+                  <div class="agent-meter-box">
+                    <div class="meter-bar"><div class="meter-fill" style="width: 88%;"></div></div>
+                    <span class="agent-vol">3.3k</span>
+                  </div>
+                </div>
+                <div class="agent-row">
+                  <span class="agent-rank">3</span>
+                  <div class="agent-avatar">AR</div>
+                  <div class="agent-details">
+                    <span class="agent-name">Anitha Reddy</span>
+                    <span class="agent-stats">90.1% FCR • 5m 02s • ★ 4.9</span>
+                  </div>
+                  <div class="agent-meter-box">
+                    <div class="meter-bar"><div class="meter-fill" style="width: 84%;"></div></div>
+                    <span class="agent-vol">3.1k</span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @case ('funnel') {
+              <div class="funnel-display-box font-mono modal-funnel-lg">
+                @for (tier of analytics.intelligenceFunnel(); track tier.stage) {
+                  <div class="funnel-tier" [style.width.%]="tier.percentage" [style.background]="tier.color">
+                    <span class="funnel-label">{{ tier.label }} ({{ tier.count }})</span>
+                    <span class="funnel-pct">{{ tier.percentage }}%</span>
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('sentiment') {
+              <div class="modal-legend-bar font-mono">
+                <span><i class="legend-dot" style="background: #10b981;"></i> Positive</span>
+                <span><i class="legend-dot" style="background: #94a3b8;"></i> Neutral</span>
+                <span><i class="legend-dot" style="background: #f43f5e;"></i> Negative</span>
+              </div>
+              <div class="sentiment-stream-box modal-chart-lg">
+                <svg viewBox="0 0 640 180" class="fluid-chart-svg">
+                  <path d="M 30 70 C 130 65, 230 75, 330 68 C 430 62, 530 72, 610 68 L 610 130 C 530 135, 430 128, 330 132 C 230 136, 130 125, 30 130 Z" fill="rgba(148, 163, 184, 0.25)" />
+                  <path d="M 30 130 C 130 125, 230 136, 330 132 C 430 128, 530 135, 610 130 L 610 170 L 30 170 Z" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="2" />
+                  <path d="M 30 30 C 130 35, 230 25, 330 32 C 430 38, 530 28, 610 32 L 610 68 C 530 72, 430 62, 330 68 C 230 75, 130 65, 30 70 Z" fill="rgba(244, 63, 94, 0.35)" stroke="#f43f5e" stroke-width="1.5" />
+                </svg>
+                <div class="chart-x-axis font-mono">
+                  <span>29 Oct</span><span>03 Nov</span><span>08 Nov</span><span>13 Nov</span><span>18 Nov</span><span>23 Nov</span><span>27 Nov</span>
+                </div>
+              </div>
+            }
+
+            @case ('talk-time') {
+              <div class="donut-chart-box modal-donut-lg">
+                <div class="svg-donut-wrapper">
+                  <svg viewBox="0 0 120 120" class="donut-svg">
+                    <circle cx="60" cy="60" r="45" fill="transparent" stroke="#f72585" stroke-width="16" stroke-dasharray="130 282" stroke-dashoffset="0" />
+                    <circle cx="60" cy="60" r="45" fill="transparent" stroke="#00f5d4" stroke-width="16" stroke-dasharray="90 282" stroke-dashoffset="-130" />
+                    <circle cx="60" cy="60" r="45" fill="transparent" stroke="#7928ca" stroke-width="16" stroke-dasharray="62 282" stroke-dashoffset="-220" />
+                  </svg>
+                  <div class="donut-center-kpi font-mono">
+                    <span class="kpi-num">46%</span>
+                    <span class="kpi-tag">agent talk share</span>
+                  </div>
+                </div>
+                <div class="donut-legend-grid font-mono">
+                  <div class="donut-legend-item"><span class="dot-swatch" style="background: #f72585;"></span> Agent (46%)</div>
+                  <div class="donut-legend-item"><span class="dot-swatch" style="background: #00f5d4;"></span> Customer (32%)</div>
+                  <div class="donut-legend-item"><span class="dot-swatch" style="background: #7928ca;"></span> Silence (22%)</div>
+                </div>
+              </div>
+            }
+
+            @case ('entities') {
+              <div class="bars-stack modal-stack-lg">
+                <div class="bar-item">
+                  <div class="bar-labels font-mono"><span>Account no</span><span style="color: #f72585;">13.4k (95%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 95%; background: #f72585;"></div></div>
+                </div>
+                <div class="bar-item">
+                  <div class="bar-labels font-mono"><span>Amount</span><span style="color: #f43f5e;">11.6k (82%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 82%; background: #f43f5e;"></div></div>
+                </div>
+                <div class="bar-item">
+                  <div class="bar-labels font-mono"><span>Date</span><span style="color: #00f5d4;">10.5k (74%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 74%; background: #00f5d4;"></div></div>
+                </div>
+                <div class="bar-item">
+                  <div class="bar-labels font-mono"><span>Invoice ID</span><span style="color: #7928ca;">5.4k (38%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 38%; background: #7928ca;"></div></div>
+                </div>
+                <div class="bar-item">
+                  <div class="bar-labels font-mono"><span>Payment ref</span><span style="color: #00ffff;">4.4k (31%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 31%; background: #00ffff;"></div></div>
+                </div>
+              </div>
+            }
+
+            @case ('intents') {
+              <div class="scatter-matrix-box modal-chart-lg">
+                <svg viewBox="0 0 640 220" class="scatter-svg">
+                  <rect x="320" y="20" width="290" height="90" fill="rgba(16, 185, 129, 0.08)" stroke="rgba(16, 185, 129, 0.3)" stroke-dasharray="4 4" rx="8" />
+                  <line x1="40" y1="200" x2="610" y2="200" stroke="rgba(255,255,255,0.12)" />
+                  <line x1="40" y1="20" x2="40" y2="200" stroke="rgba(255,255,255,0.12)" />
+                  @for (b of analytics.intentBubbles(); track b.id) {
+                    <circle
+                      [attr.cx]="40 + (b.x / 100) * 560"
+                      [attr.cy]="200 - (b.y / 100) * 170"
+                      [attr.r]="b.size / 2"
+                      [attr.fill]="b.color + 'aa'"
+                      [attr.stroke]="b.color"
+                      stroke-width="2"
+                      class="scatter-bubble"
+                      (mouseenter)="onPointHover($event, b.label, 'Automation: ' + b.y + '% • Volume: ' + b.x + 'k')"
+                      (mouseleave)="onPointLeave()"
+                    />
+                  }
+                </svg>
+                <div class="matrix-axis-labels font-mono">
+                  <span>← Low Feasibility</span>
+                  <span>CALL VOLUME INTENSITY →</span>
+                  <span>High Feasibility 95%+ ↑</span>
+                </div>
+              </div>
+            }
+
+            @case ('example-intents') {
+              <div class="intents-ranked-list font-mono">
+                <div class="intent-row">
+                  <span class="intent-rank">1</span>
+                  <div class="intent-meta">
+                    <span class="intent-title">Outstanding bill enquiry</span>
+                    <span class="intent-sub">3.6k calls • 15.2% of volume</span>
+                  </div>
+                  <span class="intent-score sc-94">94%</span>
+                </div>
+                <div class="intent-row">
+                  <span class="intent-rank">2</span>
+                  <div class="intent-meta">
+                    <span class="intent-title">Payment status</span>
+                    <span class="intent-sub">2.9k calls • 12.1% of volume</span>
+                  </div>
+                  <span class="intent-score sc-91">91%</span>
+                </div>
+                <div class="intent-row">
+                  <span class="intent-rank">3</span>
+                  <div class="intent-meta">
+                    <span class="intent-title">Bill amount explanation</span>
+                    <span class="intent-sub">2.6k calls • 10.8% of volume</span>
+                  </div>
+                  <span class="intent-score sc-78">78%</span>
+                </div>
+                <div class="intent-row">
+                  <span class="intent-rank">4</span>
+                  <div class="intent-meta">
+                    <span class="intent-title">Previous invoice request</span>
+                    <span class="intent-sub">2.3k calls • 9.4% of volume</span>
+                  </div>
+                  <span class="intent-score sc-96">96%</span>
+                </div>
+              </div>
+            }
+
+            @case ('treemap') {
+              <div class="treemap-mosaic-container modal-treemap-lg font-mono">
+                <div class="treemap-tile tile-billing" style="flex: 4.8; background: #f72585;">
+                  <span class="tile-title">Billing (48%)</span>
+                  <span class="tile-desc">Outstanding bills, invoice PDF</span>
+                </div>
+                <div class="treemap-tile tile-payments" style="flex: 2.4; background: #fb7185;">
+                  <span class="tile-title">Payments (24%)</span>
+                  <span class="tile-desc">Payment status, Auto-pay</span>
+                </div>
+                <div class="treemap-tile tile-plans" style="flex: 1.4; background: #00f5d4; color: #000;">
+                  <span class="tile-title">Plans (14%)</span>
+                  <span class="tile-desc">Data balance, Packs</span>
+                </div>
+                <div class="treemap-tile tile-account" style="flex: 0.8; background: #38bdf8; color: #000;">
+                  <span class="tile-title">Account (8%)</span>
+                </div>
+                <div class="treemap-tile tile-tech" style="flex: 0.6; background: #a855f7;">
+                  <span class="tile-title">Tech (6%)</span>
+                </div>
+              </div>
+            }
+
+            @case ('semantic-clusters') {
+              <div class="clusters-scatter-box modal-chart-lg">
+                <svg viewBox="0 0 320 180" class="cluster-svg">
+                  @for (c of analytics.semanticClusters(); track $index) {
+                    <circle
+                      [attr.cx]="(c.x / 100) * 300 + 10"
+                      [attr.cy]="(c.y / 100) * 160 + 10"
+                      r="5.5"
+                      [attr.fill]="c.color"
+                      class="cluster-dot"
+                      (mouseenter)="onPointHover($event, c.cluster, c.label)"
+                      (mouseleave)="onPointLeave()"
+                    />
+                  }
+                </svg>
+                <div class="cluster-legend font-mono">
+                  <span style="color: #f72585;">● Billing</span>
+                  <span style="color: #00ffff;">● Payments</span>
+                  <span style="color: #d4af37;">● Technical</span>
+                  <span style="color: #10b981;">● Plans</span>
+                </div>
+              </div>
+            }
+
+            @case ('sankey') {
+              <div class="sankey-flow-box modal-sankey-lg">
+                <svg viewBox="0 0 640 240" class="sankey-svg">
+                  <text x="64" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">QUEUES</text>
+                  <text x="320" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">CATEGORIES</text>
+                  <text x="576" y="14" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace" text-anchor="middle">TOP INTENTS</text>
+                  @for (link of analytics.sankeyFlowLinks(); track link.id) {
+                    <path
+                      [attr.d]="getSankeyRibbonPath(link)"
+                      fill="none"
+                      [attr.stroke]="link.color"
+                      [attr.stroke-width]="link.thickness"
+                      stroke-opacity="0.4"
+                      class="sankey-ribbon"
+                      (mouseenter)="onPointHover($event, link.sourceLabel + ' → ' + link.targetLabel, link.volume)"
+                      (mouseleave)="onPointLeave()"
+                    />
+                  }
+                  <rect x="16" y="24" width="102" height="44" rx="5" fill="rgba(247,37,133,0.22)" stroke="#f72585" stroke-width="1.2" />
+                  <text x="67" y="45" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Billing Queue</text>
+                  <text x="67" y="58" fill="#f72585" font-size="8.5" font-family="monospace" text-anchor="middle">46.8%</text>
+                  <rect x="16" y="78" width="102" height="36" rx="5" fill="rgba(251,113,133,0.2)" stroke="#fb7185" stroke-width="1.2" />
+                  <text x="67" y="96" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Payments</text>
+                  <text x="67" y="108" fill="#fb7185" font-size="8.5" font-family="monospace" text-anchor="middle">20.1%</text>
+                  <rect x="16" y="130" width="102" height="36" rx="5" fill="rgba(0,245,212,0.18)" stroke="#00f5d4" stroke-width="1.2" />
+                  <text x="67" y="148" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Plans Queue</text>
+                  <text x="67" y="160" fill="#00f5d4" font-size="8.5" font-family="monospace" text-anchor="middle">14.2%</text>
+                  <rect x="16" y="178" width="102" height="36" rx="5" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.2" />
+                  <text x="67" y="196" fill="#fff" font-size="9.5" font-family="monospace" text-anchor="middle">Tech Support</text>
+                  <text x="67" y="208" fill="#38bdf8" font-size="8.5" font-family="monospace" text-anchor="middle">18.9%</text>
+                  <rect x="304" y="24" width="32" height="44" rx="4" fill="#f72585" fill-opacity="0.8" />
+                  <text x="320" y="78" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Billing</text>
+                  <rect x="304" y="84" width="32" height="36" rx="4" fill="#fb7185" fill-opacity="0.8" />
+                  <text x="320" y="130" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Pay Ops</text>
+                  <rect x="304" y="140" width="32" height="32" rx="4" fill="#00f5d4" fill-opacity="0.8" />
+                  <text x="320" y="182" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Plans</text>
+                  <rect x="304" y="190" width="32" height="28" rx="4" fill="#38bdf8" fill-opacity="0.8" />
+                  <text x="320" y="228" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Tech</text>
+                  <rect x="522" y="18" width="104" height="24" rx="4" fill="rgba(247,37,133,0.22)" stroke="#f72585" stroke-width="1" />
+                  <text x="574" y="33" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Outstanding bill</text>
+                  <rect x="522" y="54" width="104" height="24" rx="4" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="1" />
+                  <text x="574" y="69" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Invoice PDF</text>
+                  <rect x="522" y="92" width="104" height="24" rx="4" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1" />
+                  <text x="574" y="107" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Payment status</text>
+                  <rect x="522" y="128" width="104" height="24" rx="4" fill="rgba(212,175,55,0.22)" stroke="#d4af37" stroke-width="1" />
+                  <text x="574" y="143" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">Auto-pay setup</text>
+                  <rect x="522" y="164" width="104" height="24" rx="4" fill="rgba(0,245,212,0.2)" stroke="#00f5d4" stroke-width="1" />
+                  <text x="574" y="179" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">5G Data pack</text>
+                  <rect x="522" y="200" width="104" height="24" rx="4" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1" />
+                  <text x="574" y="215" fill="#fff" font-size="8.5" font-family="monospace" text-anchor="middle">eSIM / Network</text>
+                </svg>
+              </div>
+            }
+
+            @case ('devops-cpu') {
+              <div class="modal-legend-bar font-mono">
+                <span><i class="legend-dot dot-cyan"></i> Cluster CPU Utilization (%)</span>
+                <span><i class="legend-dot dot-pink"></i> Heap Memory Utilization (%)</span>
+              </div>
+              <div class="chart-canvas-box modal-chart-lg">
+                <svg viewBox="0 0 640 180" class="fluid-chart-svg">
+                  <defs>
+                    <linearGradient id="modalCpuGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.3"></stop>
+                      <stop offset="100%" stop-color="#00f5d4" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <line x1="28" y1="40" x2="612" y2="40" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="28" y1="90" x2="612" y2="90" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="28" y1="140" x2="612" y2="140" stroke="rgba(255,255,255,0.08)" />
+                  <path [attr.d]="getDevOpsAreaPath()" fill="url(#modalCpuGrad)" />
+                  <path [attr.d]="getDevOpsSplinePath('cpu')" fill="none" stroke="#00f5d4" stroke-width="3" />
+                  <path [attr.d]="getDevOpsSplinePath('memory')" fill="none" stroke="#f72585" stroke-dasharray="5 4" stroke-width="2.2" />
+                  @for (pt of getDevOpsCoords('cpu'); track pt.time) {
+                    <circle
+                      [attr.cx]="pt.x"
+                      [attr.cy]="pt.y"
+                      r="4.5"
+                      fill="#00f5d4"
+                      stroke="#0f131d"
+                      stroke-width="2"
+                      (mouseenter)="onPointHover($event, pt.time, 'CPU: ' + pt.val + '%')"
+                      (mouseleave)="onPointLeave()"
+                    />
+                  }
+                </svg>
+                <div class="chart-x-axis font-mono">
+                  @for (pt of analytics.devopsTelemetryPoints(); track pt.time) {
+                    <span>{{ pt.time }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('devops-uptime') {
+              <div class="donut-chart-box modal-donut-lg">
+                <div class="svg-donut-wrapper">
+                  <svg viewBox="0 0 120 120" class="donut-svg">
+                    @for (slice of analytics.devopsUptimeSlices(); track slice.label; let idx = $index) {
+                      <circle
+                        cx="60" cy="60" r="45"
+                        fill="transparent"
+                        [attr.stroke]="slice.color"
+                        stroke-width="16"
+                        [attr.stroke-dasharray]="getUptimeDonutOffset(idx).strokeDasharray"
+                        [attr.stroke-dashoffset]="getUptimeDonutOffset(idx).strokeDashoffset"
+                      />
+                    }
+                  </svg>
+                  <div class="donut-center-kpi font-mono">
+                    <span class="kpi-num">99.98%</span>
+                    <span class="kpi-tag">mesh uptime</span>
+                  </div>
+                </div>
+                <div class="donut-legend-grid font-mono">
+                  @for (slice of analytics.devopsUptimeSlices(); track slice.label) {
+                    <div class="donut-legend-item">
+                      <span class="dot-swatch" [style.background]="slice.color"></span>
+                      <span class="slice-name">{{ slice.label }}</span>
+                      <span class="slice-val">{{ slice.percentage }}%</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('devops-latency') {
+              <div class="latency-histogram-box modal-histogram-lg font-mono">
+                <div class="histogram-bars">
+                  @for (b of analytics.devopsLatencyBuckets(); track b.id) {
+                    <div
+                      class="histogram-col"
+                      (mouseenter)="onPointHover($event, b.bucket, b.count + ' reqs (' + b.pct + '%)')"
+                      (mouseleave)="onPointLeave()"
+                    >
+                      <span class="col-pct">{{ b.pct }}%</span>
+                      <div class="col-track">
+                        <div class="col-fill" [style.height.%]="b.pct * 2" [style.background]="b.color"></div>
+                      </div>
+                      <span class="col-label">{{ b.bucket }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('devops-regions') {
+              <div class="region-heatmap-box modal-heatmap-lg">
+                <div class="region-heatmap-grid">
+                  @for (cell of regionHeatmapCells(); track $index) {
+                    <div
+                      class="region-heat-cell"
+                      [style.backgroundColor]="'rgba(168, 85, 247, ' + cell.intensity + ')'"
+                      (mouseenter)="onPointHover($event, cell.region + ' @ ' + cell.slot, cell.rps + ' req/s')"
+                      (mouseleave)="onPointLeave()"
+                    ></div>
+                  }
+                </div>
+                <div class="heatmap-hours-axis font-mono">
+                  <span>00h</span><span>03h</span><span>06h</span><span>09h</span><span>12h</span><span>15h</span><span>18h</span><span>21h</span>
+                </div>
+              </div>
+            }
+
+            @case ('live-stream-feed') {
+              <div class="stream-feed-list modal-stack-lg">
+                @for (evt of liveStreamEvents(); track evt.id) {
+                  <div class="stream-feed-row">
+                    <span class="feed-pulse-dot" [class.is-live]="isStreaming()" [attr.data-status]="evt.status"></span>
+                    <span class="feed-time font-mono">{{ evt.timestamp }}</span>
+                    <span class="feed-type-badge font-mono" [attr.data-type]="evt.type">{{ evt.type }}</span>
+                    <span class="feed-channel font-mono">{{ evt.channel }}</span>
+                    <span class="feed-summary">{{ evt.summary }}</span>
+                    <span class="feed-metric font-mono">{{ evt.metric }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('devops-autoscaler') {
+              <div class="autoscaler-pool-grid modal-stack-lg">
+                @for (pool of clusterScalerPools(); track pool.id) {
+                  <div class="autoscaler-pool-row">
+                    <div class="pool-row-top">
+                      <span class="pool-name font-mono">{{ pool.name }}</span>
+                      <span class="pool-pods font-mono">{{ pool.activePods }} / {{ pool.maxPods }} pods</span>
+                      <span class="pool-state font-mono" [attr.data-state]="pool.state">{{ pool.state }}</span>
+                    </div>
+                    <div class="pool-gauges">
+                      <div class="gauge-item">
+                        <span class="gauge-lbl font-mono">CPU {{ pool.cpuPct }}%</span>
+                        <div class="gauge-track">
+                          <div class="gauge-fill gauge-cpu" [style.width.%]="pool.cpuPct"></div>
+                        </div>
+                      </div>
+                      <div class="gauge-item">
+                        <span class="gauge-lbl font-mono">MEM {{ pool.memPct }}%</span>
+                        <div class="gauge-track">
+                          <div class="gauge-fill gauge-mem" [style.width.%]="pool.memPct"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('agent-swarm-radar') {
+              <div class="chart-canvas-box modal-chart-lg">
+                <svg viewBox="0 0 260 230" class="fluid-chart-svg">
+                  <circle cx="130" cy="115" r="76" fill="none" stroke="rgba(255,255,255,0.1)" />
+                  <circle cx="130" cy="115" r="50" fill="none" stroke="rgba(255,255,255,0.08)" />
+                  <circle cx="130" cy="115" r="25" fill="none" stroke="rgba(255,255,255,0.06)" />
+                  @for (ax of swarmRadarAxes(); track ax.label) {
+                    <line x1="130" y1="115" [attr.x2]="ax.x" [attr.y2]="ax.y" stroke="rgba(255,255,255,0.1)" />
+                    <text [attr.x]="ax.lx" [attr.y]="ax.ly" text-anchor="middle" fill="currentColor" font-size="8" class="font-mono" opacity="0.85">{{ ax.label }}</text>
+                  }
+                  <polygon [attr.points]="swarmRadarBasePolygon()" fill="rgba(168,85,247,0.18)" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3 3" />
+                  <polygon [attr.points]="swarmRadarAbhiPolygon()" fill="rgba(0,240,255,0.24)" stroke="#00f0ff" stroke-width="2.4" />
+                </svg>
+              </div>
+            }
+
+            @case ('quantum-throughput') {
+              <div class="chart-canvas-box modal-chart-lg">
+                <svg viewBox="0 0 600 180" class="fluid-chart-svg">
+                  <line x1="30" y1="40" x2="570" y2="40" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="30" y1="90" x2="570" y2="90" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="30" y1="140" x2="570" y2="140" stroke="rgba(255,255,255,0.12)" />
+                  @for (b of quantumThroughputBars(); track b.slot; let i = $index) {
+                    <rect [attr.x]="55 + i * 86" [attr.y]="140 - b.qwen * 1.1" width="18" [attr.height]="b.qwen * 1.1" rx="3" fill="#00f0ff" />
+                    <rect [attr.x]="76 + i * 86" [attr.y]="140 - b.deepseek * 1.1" width="18" [attr.height]="b.deepseek * 1.1" rx="3" fill="#f72585" />
+                    <rect [attr.x]="97 + i * 86" [attr.y]="140 - b.mcp * 1.1" width="18" [attr.height]="b.mcp * 1.1" rx="3" fill="#a855f7" />
+                    <text [attr.x]="85 + i * 86" y="160" text-anchor="middle" fill="currentColor" font-size="10" class="font-mono" opacity="0.75">{{ b.slot }}</text>
+                  }
+                </svg>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Floating Hover Tooltip -->
+  @if (hoverTooltip(); as tip) {
+    <div class="floating-telemetry-tooltip font-mono" [style.left.px]="tip.x" [style.top.px]="tip.y">
+      <div class="tip-title">{{ tip.title }}</div>
+      <div class="tip-val">{{ tip.val }}</div>
+    </div>
+  }
+</div>

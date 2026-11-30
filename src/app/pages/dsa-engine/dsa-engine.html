@@ -1,0 +1,137 @@
+<div class="dsa-container container">
+  <!-- Header -->
+  <div class="dsa-header">
+    <div class="header-badges">
+      <span class="badge badge-glow">⚡ Production Data Structures</span>
+      <span class="badge">Trie // Quadtree // LRU Cache // O(1) Window</span>
+    </div>
+    <h1 class="dsa-title">Algorithmic Core & Performance Engine</h1>
+    <p class="dsa-subtitle">
+      Mathematical rigor applied to frontend engineering. Experience live spatial partitioning, prefix tree search traversal, and constant-time memory caching algorithms.
+    </p>
+  </div>
+
+  <!-- 1. TRIE PREFIX SEARCH VISUALIZER -->
+  <section class="dsa-card glass-panel">
+    <div class="dsa-card-header">
+      <div class="header-left">
+        <span class="badge">Search Efficiency</span>
+        <h2>1. Trie Prefix Tree Engine (Prefix Autocomplete)</h2>
+        <p>Powers the global <code>Cmd+K</code> Command Palette. Searches in \(O(K)\) time where \(K\) is query length.</p>
+      </div>
+      <div class="complexity-pill font-mono">
+        Time: O(K) | Space: O(Σ · K · N)
+      </div>
+    </div>
+
+    <div class="trie-control-row">
+      <div class="trie-presets">
+        <span>Try Presets:</span>
+        <button class="btn-ctrl" (click)="searchTrie('three')">three</button>
+        <button class="btn-ctrl" (click)="searchTrie('particle')">particle</button>
+        <button class="btn-ctrl" (click)="searchTrie('button')">button</button>
+        <button class="btn-ctrl" (click)="searchTrie('dsa')">dsa</button>
+        <button class="btn-ctrl" (click)="searchTrie('card')">card</button>
+      </div>
+
+      <div class="trie-metrics font-mono">
+        <span>Exec Time: <strong class="text-accent">{{ trieExecTime() }}</strong></span>
+        <span>Matches: <strong>{{ trieMatches().length }}</strong></span>
+      </div>
+    </div>
+
+    <!-- Live Matches Grid -->
+    <div class="trie-results-grid">
+      @for (item of trieMatches(); track item.id) {
+        <div class="trie-item-card glass-panel">
+          <div class="item-head">
+            <span class="badge">{{ item.category }}</span>
+            <span class="route-tag font-mono">{{ item.route }}</span>
+          </div>
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.description }}</p>
+          <div class="tag-row">
+            @for (t of item.tags; track t) {
+              <span class="t-badge font-mono">#{{ t }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- 2. SPATIAL QUADTREE PARTITIONING -->
+  <section class="dsa-card glass-panel">
+    <div class="dsa-card-header">
+      <div class="header-left">
+        <span class="badge">Spatial Partitioning</span>
+        <h2>2. Spatial 2D Quadtree (Collision Optimization)</h2>
+        <p>Divides 2D canvas space into recursive bounding quadrants, reducing broadphase collision queries from \(O(N^2)\) to \(O(N \log N)\).</p>
+      </div>
+      <div class="complexity-pill font-mono">
+        Time: O(N log N) | Fallback: O(N²)
+      </div>
+    </div>
+
+    <div class="quad-status-bar">
+      <div class="quad-stat">
+        <span>Active Particles:</span>
+        <strong class="font-mono">110</strong>
+      </div>
+      <div class="quad-stat">
+        <span>Points Inside Query Box:</span>
+        <strong class="font-mono text-accent">{{ pointsFoundCount() }} points (green)</strong>
+      </div>
+      <div class="quad-stat">
+        <span>Quadrant Capacity:</span>
+        <strong class="font-mono">4 points / node</strong>
+      </div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas #quadCanvas></canvas>
+    </div>
+  </section>
+
+  <!-- 3. LRU CACHE SIMULATOR -->
+  <section class="dsa-card glass-panel">
+    <div class="dsa-card-header">
+      <div class="header-left">
+        <span class="badge">Memory Caching</span>
+        <h2>3. LRU Cache (Least Recently Used)</h2>
+        <p>Doubly-linked list + Hash Map providing constant \(O(1)\) get, put, and eviction operations for 3D procedural geometries.</p>
+      </div>
+      <div class="complexity-pill font-mono">
+        Time: O(1) Get / Put | Capacity: 5
+      </div>
+    </div>
+
+    <div class="lru-controls">
+      <span>Request / Cache Geometry:</span>
+      <button class="btn-ctrl" (click)="accessLru('geo_sphere')">geo_sphere</button>
+      <button class="btn-ctrl" (click)="accessLru('geo_cube')">geo_cube</button>
+      <button class="btn-ctrl" (click)="accessLru('geo_torus')">geo_torus</button>
+      <button class="btn-ctrl" (click)="accessLru('geo_prism')">geo_prism</button>
+      <button class="btn-ctrl" (click)="accessLru('geo_icosa')">geo_icosa</button>
+      <button class="btn-ctrl" (click)="accessLru('geo_plane')">geo_plane</button>
+    </div>
+
+    <div class="lru-status-banner font-mono">
+      <span>Action: <strong class="text-accent">{{ lastLruAction() }}</strong></span>
+      <span>Hits: {{ lru.hits }} | Misses: {{ lru.misses }} | Evictions: {{ lru.evictions }}</span>
+    </div>
+
+    <!-- Visual LinkedList of Cache Keys -->
+    <div class="lru-chain">
+      <div class="chain-node head-node">HEAD (MRU)</div>
+      @for (k of lruKeys(); track k) {
+        <div class="chain-arrow">⇄</div>
+        <div class="chain-node" (click)="accessLru(k)">
+          <span class="key-name">{{ k }}</span>
+        </div>
+      }
+      <div class="chain-arrow">⇄</div>
+      <div class="chain-node tail-node">TAIL (LRU)</div>
+    </div>
+  </section>
+</div>

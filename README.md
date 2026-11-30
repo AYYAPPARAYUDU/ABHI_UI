@@ -1,59 +1,29 @@
-# NexusApp
+# 🌌 ABHI UI
+### Personal Portfolio, Enterprise Design System & Interactive Frontend Engineering Laboratory
+**Creator & Architect**: Ayyappa Rayudu (Junior Software Engineer)  
+**LinkedIn**: [https://www.linkedin.com/in/ayyapparayudu/](https://www.linkedin.com/in/ayyapparayudu/)  
+**Framework**: Angular 22 Standalone Architecture (Signals, OnPush, Strict TypeScript, Three.js WebGL 2.0)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.7.
+---
 
-## Development server
+## 🌟 Overview
+**ABHI UI** is an interactive, multi-dimensional frontend ecosystem uniting:
+1. **Personal Portfolio**: Engineering journey, projects, skills matrix, interactive CLI terminal, and verified competence.
+2. **Component Foundry**: 3-panel component documentation and inspection platform featuring 30+ production UI components with live knobs (Size/State) and Angular Material-style API specs.
+3. **3D Laboratory**: Spline/Blender-inspired 3D modeling and WebGL experimentation studio with live viewport controls and object property inspectors.
+4. **Technology Explorer**: Frontend ecosystem matrix indexing frameworks, CSS paradigms, libraries, and tools.
+5. **DSA Engine**: Algorithmic core visualizing Trie prefix trees, spatial 2D Quadtrees, and LRU caches in real time.
+6. **Design Token Studio & Drawer**: Live CSS custom properties token forge supporting 5 luxury themes (*Obsidian Gold*, *Cosmic Aurora*, *Tokyo Cyberpunk*, *Nordic Frost*, *Synthwave Horizon*).
+7. **Sovereign Admin Gate**: Passkey authentication (`abhi`) protecting source code package exports while keeping public interactive testing open.
 
-To start a local development server, run:
+---
 
+## 🚀 Running ABHI UI
 ```bash
+# Navigate to project
+cd nexus-app
+
+# Launch local development server
 ng serve
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Open your browser at `http://localhost:4200`.

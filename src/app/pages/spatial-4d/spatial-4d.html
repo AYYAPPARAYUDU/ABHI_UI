@@ -1,0 +1,425 @@
+<section class="spatial-page">
+  <!-- Compact Header + Category Filter Pills -->
+  <header class="spatial-header">
+    <div class="spatial-title-group">
+      <div class="spatial-eyebrow font-mono">
+        <span class="pulse-dot"></span>
+        <span>SPATIAL 3D / 4D ENGINE // {{ visibleScenarios().length }} WORLDS ACTIVE</span>
+      </div>
+      <h1 class="spatial-title">4D &amp; Spatial Real-World Scenarios</h1>
+      <p class="spatial-subtitle">
+        Interactive 4D hyper-geometry projections, real-time logistics simulations, and 3D spatial work environments.
+      </p>
+    </div>
+
+    <div class="spatial-filters" role="tablist" aria-label="Spatial Scenario Categories">
+      <button
+        type="button"
+        role="tab"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'all'"
+        [attr.aria-selected]="activeCategory() === 'all'"
+        (click)="setCategory('all')"
+      >
+        All Worlds
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'hyper-geometry'"
+        [attr.aria-selected]="activeCategory() === 'hyper-geometry'"
+        (click)="setCategory('hyper-geometry')"
+      >
+        4D Hyper-Geometry
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'logistics'"
+        [attr.aria-selected]="activeCategory() === 'logistics'"
+        (click)="setCategory('logistics')"
+      >
+        Real-World Logistics
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="filter-pill"
+        [class.active]="activeCategory() === 'work-env'"
+        [attr.aria-selected]="activeCategory() === 'work-env'"
+        (click)="setCategory('work-env')"
+      >
+        Work Environments
+      </button>
+    </div>
+  </header>
+
+  <!-- 6 Interactive Scenario Cards Grid -->
+  <div class="spatial-grid">
+    @for (item of visibleScenarios(); track item.id) {
+      <article class="spatial-card">
+        <div class="card-top-bar">
+          <span class="card-badge font-mono">{{ item.badge }}</span>
+          <div class="card-top-actions">
+            <span class="card-metric font-mono">{{ item.metricLabel }}</span>
+            <button
+              type="button"
+              class="expand-btn"
+              [attr.aria-label]="'Open ' + item.title + ' in big-screen popup'"
+              title="Big-Screen Popup"
+              (click)="openModal(item.id)"
+            >
+              ⛶
+            </button>
+          </div>
+        </div>
+
+        @if (item.id === 'abhi-core' || item.id === 'abhi-office') {
+          <div class="card-viewport">
+            <app-abhi-three-stage
+              [mode]="item.id === 'abhi-core' ? 'core' : 'workspace'"
+              [swarmDeployed]="abhiCoreSwarmDeployed()"
+              [energyState]="abhiCoreEnergyState()"
+              [autoRotate]="item.id === 'abhi-core' ? true : abhiOfficeDispatchActive()"
+            />
+          </div>
+        } @else {
+          <div
+            class="card-viewport"
+            (pointerdown)="onCanvasPointerDown($event)"
+            (pointermove)="onCanvasPointerMove($event)"
+            (pointerup)="onCanvasPointerUp()"
+            (pointerleave)="onCanvasPointerUp()"
+          >
+            <canvas #scenarioCanvas [attr.data-scenario]="item.id" class="scenario-canvas"></canvas>
+          </div>
+        }
+
+        <div class="card-body">
+          <h2 class="card-title">{{ item.title }}</h2>
+          <p class="card-subtitle">{{ item.subtitle }}</p>
+        </div>
+
+        <div class="card-controls">
+          @switch (item.id) {
+            @case ('abhi-core') {
+              <div class="control-row">
+                <button
+                  type="button"
+                  class="ctrl-btn primary"
+                  (click)="toggleAbhiCoreSwarm()"
+                >
+                  {{ abhiCoreSwarmDeployed() ? 'Dock Swarm' : 'Deploy 10-Agent Swarm' }}
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (click)="cycleAbhiCoreEnergy()"
+                >
+                  State: {{ abhiCoreEnergyState() }}
+                </button>
+              </div>
+            }
+            @case ('abhi-office') {
+              <div class="control-row">
+                <button
+                  type="button"
+                  class="ctrl-btn primary"
+                  (click)="toggleAbhiOfficeDispatch()"
+                >
+                  {{ abhiOfficeDispatchActive() ? 'Recall to Lounge' : 'Dispatch Team Task' }}
+                </button>
+                <span class="status-pill font-mono">{{ abhiOfficeDispatchActive() ? '5 Active' : 'Standby' }}</span>
+              </div>
+            }
+            @case ('tesseract') {
+              <div class="control-row">
+                <label class="slider-label font-mono">
+                  <span>W-Axis</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    [value]="tesseractWAngle()"
+                    (input)="onWAngleInput($event)"
+                    aria-label="Tesseract W-Axis Angle"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="tesseractAutoRotate()"
+                  (click)="toggleTesseractAutoRotate()"
+                >
+                  {{ tesseractAutoRotate() ? 'Auto: ON' : 'Auto: OFF' }}
+                </button>
+              </div>
+            }
+            @case ('order-truck') {
+              <div class="control-row">
+                <button
+                  type="button"
+                  class="ctrl-btn primary"
+                  [disabled]="orderStage() !== 'idle' && orderStage() !== 'delivered'"
+                  (click)="placeOrderAndDispatch()"
+                >
+                  Place Order &amp; Dispatch 🚚
+                </button>
+                <button type="button" class="ctrl-btn" (click)="resetOrderSim()">
+                  Reset
+                </button>
+              </div>
+            }
+            @case ('hypersphere') {
+              <div class="control-row">
+                <span class="stage-chip font-mono">W-TIME MANIFOLD</span>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="hypersphereAutoFlow()"
+                  (click)="toggleHypersphereFlow()"
+                >
+                  {{ hypersphereAutoFlow() ? 'Flow: ON' : 'Flow: PAUSED' }}
+                </button>
+              </div>
+            }
+            @case ('warehouse') {
+              <div class="control-row">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="warehouseRunning()"
+                  (click)="toggleWarehouseRun()"
+                >
+                  {{ warehouseRunning() ? 'Pause Belt' : 'Run Belt' }}
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="warehouseSpeed() === 2"
+                  (click)="toggleWarehouseSpeed()"
+                >
+                  Speed: {{ warehouseSpeed() }}x
+                </button>
+              </div>
+            }
+            @case ('satellite') {
+              <div class="control-row">
+                <span class="stage-chip font-mono">GROUND LINK</span>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="satelliteLinkActive()"
+                  (click)="toggleSatelliteLink()"
+                >
+                  {{ satelliteLinkActive() ? 'Beam: ACTIVE' : 'Beam: STANDBY' }}
+                </button>
+              </div>
+            }
+            @case ('workspace-3d') {
+              <div class="control-row mode-group" role="group" aria-label="Workspace Environment Mode">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'focus'"
+                  (click)="setWorkspaceMode('focus')"
+                >
+                  Focus
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'cyber'"
+                  (click)="setWorkspaceMode('cyber')"
+                >
+                  Cyber
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'daylight'"
+                  (click)="setWorkspaceMode('daylight')"
+                >
+                  Daylight
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  <!-- Big-Screen Popup Modal -->
+  @if (activeModalScenario(); as modal) {
+    <div
+      class="spatial-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="modal.title"
+      (click)="closeModal()"
+    >
+      <div class="spatial-modal" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-badge font-mono">{{ modal.badge }}</span>
+            <h2 class="modal-title">{{ modal.title }}</h2>
+          </div>
+          <div class="modal-header-meta font-mono">
+            <span>{{ modal.categoryLabel }} · {{ modal.metricLabel }}</span>
+            <button
+              type="button"
+              class="modal-close-btn"
+              aria-label="Close big-screen popup"
+              (click)="closeModal()"
+            >
+              ✕
+            </button>
+          </div>
+        </header>
+
+        @if (modal.id === 'abhi-core' || modal.id === 'abhi-office') {
+          <div class="modal-viewport">
+            <app-abhi-three-stage
+              [mode]="modal.id === 'abhi-core' ? 'core' : 'workspace'"
+              [swarmDeployed]="abhiCoreSwarmDeployed()"
+              [energyState]="abhiCoreEnergyState()"
+              [autoRotate]="modal.id === 'abhi-core' ? true : abhiOfficeDispatchActive()"
+            />
+          </div>
+        } @else {
+          <div
+            class="modal-viewport"
+            (pointerdown)="onCanvasPointerDown($event)"
+            (pointermove)="onCanvasPointerMove($event)"
+            (pointerup)="onCanvasPointerUp()"
+            (pointerleave)="onCanvasPointerUp()"
+          >
+            <canvas #modalCanvas class="scenario-canvas"></canvas>
+          </div>
+        }
+
+        <footer class="modal-footer">
+          <p class="modal-desc">{{ modal.subtitle }}</p>
+          <div class="modal-controls">
+            @switch (modal.id) {
+              @case ('abhi-core') {
+                <button type="button" class="ctrl-btn primary" (click)="toggleAbhiCoreSwarm()">
+                  {{ abhiCoreSwarmDeployed() ? 'Dock Swarm' : 'Deploy 10-Agent Swarm' }}
+                </button>
+                <button type="button" class="ctrl-btn" (click)="cycleAbhiCoreEnergy()">
+                  Energy: {{ abhiCoreEnergyState() }}
+                </button>
+              }
+              @case ('abhi-office') {
+                <button type="button" class="ctrl-btn primary" (click)="toggleAbhiOfficeDispatch()">
+                  {{ abhiOfficeDispatchActive() ? 'Recall to Lounge' : 'Dispatch Team Task' }}
+                </button>
+              }
+              @case ('tesseract') {
+                <label class="slider-label font-mono">
+                  <span>W-Axis</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    [value]="tesseractWAngle()"
+                    (input)="onWAngleInput($event)"
+                    aria-label="Modal Tesseract W-Axis Angle"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="tesseractAutoRotate()"
+                  (click)="toggleTesseractAutoRotate()"
+                >
+                  {{ tesseractAutoRotate() ? 'Auto: ON' : 'Auto: OFF' }}
+                </button>
+              }
+              @case ('order-truck') {
+                <button
+                  type="button"
+                  class="ctrl-btn primary"
+                  [disabled]="orderStage() !== 'idle' && orderStage() !== 'delivered'"
+                  (click)="placeOrderAndDispatch()"
+                >
+                  Place Order &amp; Dispatch 🚚
+                </button>
+                <button type="button" class="ctrl-btn" (click)="resetOrderSim()">
+                  Reset
+                </button>
+              }
+              @case ('hypersphere') {
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="hypersphereAutoFlow()"
+                  (click)="toggleHypersphereFlow()"
+                >
+                  {{ hypersphereAutoFlow() ? 'Flow: ON' : 'Flow: PAUSED' }}
+                </button>
+              }
+              @case ('warehouse') {
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="warehouseRunning()"
+                  (click)="toggleWarehouseRun()"
+                >
+                  {{ warehouseRunning() ? 'Pause Belt' : 'Run Belt' }}
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="warehouseSpeed() === 2"
+                  (click)="toggleWarehouseSpeed()"
+                >
+                  Speed: {{ warehouseSpeed() }}x
+                </button>
+              }
+              @case ('satellite') {
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="satelliteLinkActive()"
+                  (click)="toggleSatelliteLink()"
+                >
+                  {{ satelliteLinkActive() ? 'Beam: ACTIVE' : 'Beam: STANDBY' }}
+                </button>
+              }
+              @case ('workspace-3d') {
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'focus'"
+                  (click)="setWorkspaceMode('focus')"
+                >
+                  Focus
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'cyber'"
+                  (click)="setWorkspaceMode('cyber')"
+                >
+                  Cyber
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  [class.active]="workspaceMode() === 'daylight'"
+                  (click)="setWorkspaceMode('daylight')"
+                >
+                  Daylight
+                </button>
+              }
+            }
+          </div>
+        </footer>
+      </div>
+    </div>
+  }
+</section>

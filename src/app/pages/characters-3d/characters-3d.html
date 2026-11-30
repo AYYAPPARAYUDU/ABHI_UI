@@ -1,0 +1,266 @@
+<div class="chars-shell container">
+  <!-- =====================================================================
+       1. TOP HERO STAGE (EXPLORER-STYLE INTERACTIVE 3D CHARACTER SHOWCASE)
+       ===================================================================== -->
+  <section class="character-hero-stage glass-panel">
+    <div class="stage-topbar">
+      <div class="title-block">
+        <h1 class="stage-title">
+          {{
+            activeMode() === 'glb'
+              ? selectedModel().name
+              : activeMode() === 'model-viewer'
+                ? selectedMvModel().name
+                : 'Ayyappa Rayudu // 3D Dots'
+          }}
+        </h1>
+        <p class="stage-sub font-mono">
+          INTERACTIVE 3D SHOWCASE • {{
+            activeMode() === 'glb'
+              ? selectedModel().subtitle + ' • ' + activeEnv().label
+              : activeMode() === 'model-viewer'
+                ? selectedMvModel().subtitle + ' • ' + activeEnv().label
+                : '32,000 Particle Point Cloud'
+          }}
+        </p>
+      </div>
+
+      <!-- Model Switcher Tabs -->
+      <div class="model-tabs" role="tablist" aria-label="3D Character Selection">
+        @for (m of models; track m.id) {
+          <button
+            type="button"
+            role="tab"
+            class="model-tab-btn"
+            [class.active]="activeMode() === 'glb' && selectedModel().id === m.id"
+            (click)="selectModel(m)"
+          >
+            <span>{{ m.name }}</span>
+            <span class="tab-tag font-mono">{{ m.sourceLabel }}</span>
+          </button>
+        }
+        @for (mv of mvModels; track mv.id) {
+          <button
+            type="button"
+            role="tab"
+            class="model-tab-btn"
+            [class.active]="activeMode() === 'model-viewer' && selectedMvModel().id === mv.id"
+            (click)="selectMvModel(mv)"
+          >
+            <span>{{ mv.name }}</span>
+            <span class="tab-tag font-mono">&lt;model-viewer&gt;</span>
+          </button>
+        }
+        <button
+          type="button"
+          role="tab"
+          class="model-tab-btn"
+          [class.active]="activeMode() === 'portrait'"
+          (click)="selectMode('portrait')"
+        >
+          <span>Ayyappa 3D Dots</span>
+          <span class="tab-tag font-mono">Point Cloud</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3D Environment Selector Bar -->
+    @if (activeMode() !== 'portrait') {
+      <div class="env-bar" role="group" aria-label="3D Environment Lighting & Stage">
+        <span class="env-label font-mono">3D Environment:</span>
+        <div class="env-pills">
+          @for (env of environments; track env.id) {
+            <button
+              type="button"
+              class="env-pill"
+              [class.active]="activeEnv().id === env.id"
+              (click)="setEnvironment(env)"
+            >
+              {{ env.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Main 3D Viewport (Three.js GLB Stage kept mounted so WebGL canvas stays attached) -->
+    <div
+      class="glb-stage-container"
+      #stageBox
+      [style.display]="activeMode() === 'glb' ? 'block' : 'none'"
+      [style.background]="activeEnv().bgGradient"
+    >
+      <canvas #glbCanvas class="glb-canvas"></canvas>
+
+      @if (isLoading()) {
+        <div class="stage-loader font-mono">
+          <span class="loader-spin"></span>
+          <span>Loading rigged .GLB skeleton &amp; animations...</span>
+        </div>
+      }
+
+      @if (loadError()) {
+        <div class="stage-notice font-mono">{{ loadError() }}</div>
+      }
+
+      @if (statusToast()) {
+        <div class="stage-toast font-mono">{{ statusToast() }}</div>
+      }
+
+      <!-- Skeletal Animation Crossfade Controls (AnimationMixer) -->
+      @if (animationNames().length > 0) {
+        <div class="anim-clips-bar" aria-label="Baked GLB Animations">
+          <span class="clips-label font-mono">Animations:</span>
+          <div class="clips-scroll">
+            @for (clip of animationNames(); track clip) {
+              <button
+                type="button"
+                class="clip-pill font-mono"
+                [class.active]="activeAnimation() === clip"
+                (click)="playAnimationClip(clip)"
+              >
+                {{ clip }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Floating Bottom Action Pill (Rotate | Reset | Download Model) -->
+      <div class="floating-action-pill">
+        <button
+          type="button"
+          class="pill-action primary-pill"
+          [class.is-on]="autoRotate()"
+          (click)="toggleRotate()"
+        >
+          <span>↻</span>
+          <span>{{ autoRotate() ? 'Rotating' : 'Rotate' }}</span>
+        </button>
+        <button type="button" class="pill-action" (click)="resetCamera()">
+          <span>✦</span>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="pill-action" (click)="downloadModelOrCode()">
+          <span>⬇</span>
+          <span>Download model</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Real Google <model-viewer> Web Component Stage -->
+    @if (activeMode() === 'model-viewer') {
+      <div class="glb-stage-container mv-stage-container" [style.background]="activeEnv().bgGradient">
+        <model-viewer
+          class="mv-element"
+          [attr.src]="selectedMvModel().src"
+          [attr.alt]="selectedMvModel().name + ' 3D Character via @google/model-viewer'"
+          [attr.animation-name]="selectedMvModel().animationName || null"
+          [attr.auto-rotate]="autoRotate() ? '' : null"
+          camera-controls
+          autoplay
+          shadow-intensity="1.2"
+          exposure="1.05"
+          touch-action="pan-y"
+          ar
+        ></model-viewer>
+
+        <div class="floating-action-pill">
+          <button
+            type="button"
+            class="pill-action primary-pill"
+            [class.is-on]="autoRotate()"
+            (click)="toggleRotate()"
+          >
+            <span>↻</span>
+            <span>{{ autoRotate() ? 'Rotating' : 'Rotate' }}</span>
+          </button>
+          <a
+            href="https://modelviewer.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pill-action"
+          >
+            <span>📦</span>
+            <span>&#64;google/model-viewer</span>
+          </a>
+        </div>
+      </div>
+    }
+
+    @if (activeMode() === 'portrait') {
+      <div class="portrait-stage-wrap">
+        <app-three-hologram-portrait initialMode="dots" />
+      </div>
+    }
+  </section>
+
+  <!-- =====================================================================
+       2. TOP FRONTEND PACKAGES FOR 3D CHARACTERS
+       ===================================================================== -->
+  <section class="ecosystem-section">
+    <div class="sec-head">
+      <span class="sec-kicker font-mono">ARCHITECTURE STACK</span>
+      <h2 class="sec-title">Top Frontend Packages for 3D Animated Characters</h2>
+      <p class="sec-desc">
+        Rigged <code>.glb</code> / <code>.gltf</code> files bundle mesh, skeleton, and animation tracks together. Here is how each industry package handles them.
+      </p>
+    </div>
+
+    <div class="packages-grid">
+      @for (pkg of packagesCatalog; track pkg.name) {
+        <article class="pkg-card glass-card">
+          <div class="pkg-top">
+            <h3 class="pkg-name">{{ pkg.name }}</h3>
+            <span
+              class="pkg-status font-mono"
+              [class.is-live]="pkg.status === 'Integrated Live'"
+            >
+              {{ pkg.status }}
+            </span>
+          </div>
+          <span class="pkg-badge font-mono">{{ pkg.badge }}</span>
+          <p class="pkg-best"><strong>Best For:</strong> {{ pkg.bestFor }}</p>
+          <p class="pkg-features">{{ pkg.keyFeatures }}</p>
+          <a [href]="pkg.url" target="_blank" rel="noopener noreferrer" class="pkg-link font-mono">
+            Documentation &rarr;
+          </a>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. ASSET LIBRARIES & R3F REFERENCE CODE
+       ===================================================================== -->
+  <section class="bottom-grid">
+    <!-- Asset Libraries -->
+    <div class="assets-panel glass-panel">
+      <span class="sec-kicker font-mono">3D RIGGED CHARACTER SOURCES</span>
+      <h3 class="panel-title">Where to Get Animated Characters</h3>
+      <div class="assets-list">
+        @for (lib of assetLibraries; track lib.name) {
+          <a [href]="lib.url" target="_blank" rel="noopener noreferrer" class="asset-item">
+            <div class="asset-head">
+              <span class="asset-name">{{ lib.name }}</span>
+              <span class="asset-tag font-mono">{{ lib.tag }}</span>
+            </div>
+            <p class="asset-desc">{{ lib.description }}</p>
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- React Three Fiber Quick Pattern -->
+    <div class="code-panel glass-panel">
+      <div class="code-head">
+        <div>
+          <span class="sec-kicker font-mono">CROSS-FRAMEWORK PATTERN</span>
+          <h3 class="panel-title">React Three Fiber + &#64;react-three/drei</h3>
+        </div>
+        <span class="font-mono code-lang-pill">JSX / R3F</span>
+      </div>
+      <pre class="code-block font-mono"><code>{{ r3fSnippet }}</code></pre>
+    </div>
+  </section>
+</div>

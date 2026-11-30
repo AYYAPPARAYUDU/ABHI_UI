@@ -1,0 +1,458 @@
+<section class="holo-gallery-page">
+  <!-- Compact Header + Complexity Toggle + Category Filter Pills -->
+  <header class="holo-header">
+    <div class="holo-title-group">
+      <div class="holo-eyebrow font-mono">
+        <span class="pulse-dot"></span>
+        <span>WEBGL 2.0 // {{ visibleCount() }} MODULES ACTIVE</span>
+      </div>
+      <h1 class="holo-title">3D WebGL Laboratory</h1>
+      <p class="holo-subtitle">
+        Interactive Three.js primitives, Canvas 3D architectures, and CSS 3D holographic surfaces.
+      </p>
+    </div>
+
+    <div class="holo-controls-row">
+      <!-- Sleek Advanced | Normal Segmented Toggle -->
+      <div class="complexity-toggle" role="group" aria-label="UI Complexity Mode">
+        <button
+          type="button"
+          class="complexity-btn"
+          [class.active]="theme.uiComplexity() === 'advanced'"
+          [attr.aria-pressed]="theme.uiComplexity() === 'advanced'"
+          (click)="setComplexity('advanced')"
+        >
+          <span>⚡</span>
+          <span>Advanced</span>
+        </button>
+        <button
+          type="button"
+          class="complexity-btn"
+          [class.active]="theme.uiComplexity() === 'normal'"
+          [attr.aria-pressed]="theme.uiComplexity() === 'normal'"
+          (click)="setComplexity('normal')"
+        >
+          <span>✨</span>
+          <span>Normal</span>
+        </button>
+      </div>
+
+      <div class="holo-filters" role="tablist" aria-label="3D Showcase Categories">
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeCategory() === 'all'"
+          [attr.aria-selected]="activeCategory() === 'all'"
+          (click)="setCategory('all')"
+        >
+          All 3D
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeCategory() === 'geometries'"
+          [attr.aria-selected]="activeCategory() === 'geometries'"
+          (click)="setCategory('geometries')"
+        >
+          Geometries
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeCategory() === 'shaders'"
+          [attr.aria-selected]="activeCategory() === 'shaders'"
+          (click)="setCategory('shaders')"
+        >
+          Shaders &amp; Cards
+        </button>
+        @if (theme.uiComplexity() === 'advanced') {
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill"
+            [class.active]="activeCategory() === 'architectures'"
+            [attr.aria-selected]="activeCategory() === 'architectures'"
+            (click)="setCategory('architectures')"
+          >
+            Architectures
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (statusToast()) {
+    <div class="holo-toast font-mono" role="status" aria-live="polite">
+      <span class="toast-dot">●</span>
+      <span>{{ statusToast() }}</span>
+    </div>
+  }
+
+  <!-- Responsive Grid of 3D Showcase Cards -->
+  <div class="holo-grid">
+    @if (activeCategory() === 'all' || activeCategory() === 'shaders') {
+      <article class="holo-card" style="padding: 0; overflow: hidden;">
+        <app-three-hologram-portrait [compact]="true" initialMode="dots" />
+      </article>
+    }
+    @for (card of cards(); track card.id) {
+      <article
+        class="holo-card"
+        [class.holo-card--featured]="card.kind === 'agent-3d'"
+        [class.is-hidden]="isCardHidden(card)"
+      >
+        <!-- Card Stage (220px height) -->
+        <div class="holo-stage">
+          <div class="stage-meta-row">
+            <span class="stage-badge font-mono">{{ card.badge }}</span>
+            @if (card.kind === 'agent-3d') {
+              <span class="stage-status-pill font-mono" [class.is-online]="agentOnline()">
+                <span class="status-dot"></span>
+                <span>{{ agentOnline() ? 'ONLINE PULSE' : 'OFFLINE IDLE' }}</span>
+              </span>
+            } @else {
+              <span class="stage-poly font-mono">{{ card.polyLabel }}</span>
+            }
+          </div>
+
+          @if (card.kind === 'agent-3d') {
+            <div class="agent-stage-wrap">
+              <app-agent-3d
+                [forceOnline]="agentOnline()"
+                [customColorHex]="agentOnline() ? agentColor() : ''"
+              />
+            </div>
+          } @else if (card.kind === 'three') {
+            <canvas
+              #threeCanvas
+              [attr.data-card-id]="card.id"
+              class="card-canvas"
+              [attr.aria-label]="card.title + ' 3D preview'"
+            ></canvas>
+          } @else if (card.kind === 'canvas3d') {
+            <canvas
+              #canvas3dEl
+              [attr.data-card-id]="card.id"
+              class="card-canvas is-interactive"
+              (mousedown)="onCard3dMouseDown(card.id, $event)"
+              (mousemove)="onCard3dMouseMove(card.id, $event)"
+              (mouseup)="onCard3dMouseUp(card.id)"
+              (mouseleave)="onCard3dMouseLeave(card.id)"
+              [attr.aria-label]="card.title + ' interactive 3D preview'"
+            ></canvas>
+          } @else if (card.kind === 'waveform') {
+            <canvas
+              #waveCanvas
+              class="card-canvas"
+              [attr.aria-label]="card.title + ' shader preview'"
+            ></canvas>
+          } @else if (card.kind === 'iso-stack') {
+            <div
+              class="iso-stack-stage"
+              [class.wireframe-mode]="card.wireframe"
+              [style.--card-accent]="getCardColor(card)"
+            >
+              <div class="iso-stack-scene">
+                @for (layer of isoStackLayers; track layer.id; let idx = $index) {
+                  <div class="iso-layer" [style.--layer-idx]="idx">
+                    <span class="iso-layer-title font-mono">{{ layer.label }}</span>
+                    <span class="iso-layer-meta font-mono">{{ layer.meta }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div
+              class="parallax-stage"
+              (mousemove)="onParallaxMove($event)"
+              (mouseleave)="onParallaxLeave()"
+            >
+              <div
+                class="parallax-tilt-card"
+                [class.wireframe-grid]="card.wireframe"
+                [style.--card-accent]="getCardColor(card)"
+                [style.--glare-x]="parallaxGlareX() + '%'"
+                [style.--glare-y]="parallaxGlareY() + '%'"
+                [style.transform]="'perspective(700px) rotateX(' + parallaxTiltX() + 'deg) rotateY(' + parallaxTiltY() + 'deg)'"
+              >
+                <div class="parallax-glare"></div>
+                <div class="parallax-chip font-mono">NEXUS // 3D</div>
+                <div class="parallax-core-ring"></div>
+                <div class="parallax-label">HOLOGRAPHIC SURFACE</div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Card Footer: Title + Sleek Icon Action Buttons -->
+        <div class="holo-card-footer">
+          <div class="card-info">
+            <h2 class="card-title">{{ card.title }}</h2>
+            <p class="card-desc">{{ card.subtitle }}</p>
+          </div>
+
+          <div class="card-actions">
+            @if (card.kind === 'agent-3d') {
+              <button
+                type="button"
+                class="icon-action-btn"
+                [class.is-active]="agentOnline()"
+                (click)="toggleAgentOnline()"
+                aria-label="Toggle VoiceBot 3D AI Agent Core Online or Offline"
+                [title]="agentOnline() ? 'Switch to Offline Idle' : 'Switch to Online Pulse'"
+              >
+                <span class="pulse-btn-dot" [class.online]="agentOnline()"></span>
+              </button>
+
+              <label
+                class="icon-action-btn color-picker-btn"
+                title="Pick AI Core Color"
+                aria-label="Pick VoiceBot 3D AI Agent Core Color"
+              >
+                <span class="color-swatch-fill" [style.background]="agentColor()"></span>
+                <input
+                  type="color"
+                  class="sr-color-input"
+                  [value]="agentColor()"
+                  (input)="onAgentColorPick($event)"
+                />
+              </label>
+            } @else {
+              <button
+                type="button"
+                class="icon-action-btn"
+                [class.is-active]="card.wireframe"
+                (click)="toggleCardWireframe(card.id)"
+                [attr.aria-label]="'Toggle wireframe for ' + card.title"
+                title="Toggle Wireframe"
+              >
+                <span>⬡</span>
+              </button>
+
+              <button
+                type="button"
+                class="icon-action-btn"
+                (click)="cycleCardColor(card.id)"
+                [attr.aria-label]="'Cycle accent color for ' + card.title"
+                title="Cycle Accent Color"
+              >
+                <span class="swatch-ring" [style.border-color]="getCardColor(card)">🎨</span>
+              </button>
+            }
+
+            <button
+              type="button"
+              class="icon-action-btn expand-btn"
+              (click)="openPopup(card)"
+              [attr.aria-label]="'Expand ' + card.title + ' in Big Screen 3D Popup'"
+              title="Expand in Big Screen 3D Popup"
+            >
+              <span>⛶</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-action-btn"
+              (click)="captureCardSnapshot(card)"
+              [attr.aria-label]="'Capture PNG snapshot of ' + card.title"
+              title="Capture PNG Snapshot"
+            >
+              <span>📷</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+
+  <!-- =======================================================================
+       BIG-SCREEN 3D POPUP MODAL (max-width: 920px, 520px tall viewport)
+       ======================================================================= -->
+  @if (expandedCard(); as activeCard) {
+    <div
+      class="holo-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="activeCard.title + ' Big Screen 3D Viewer'"
+      (click)="closePopup()"
+    >
+      <div class="holo-modal" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-badge font-mono">{{ activeCard.badge }}</span>
+            <h2 class="modal-title">{{ activeCard.title }}</h2>
+          </div>
+
+          <div class="modal-header-meta font-mono">
+            @if (activeCard.kind === 'agent-3d') {
+              <span>{{ agentOnline() ? 'ONLINE PULSE ACTIVE' : 'OFFLINE IDLE MODE' }} • PLAYGROUND STAGE</span>
+            } @else if (activeCard.kind === 'three' || activeCard.kind === 'canvas3d') {
+              <span>DRAG TO ORBIT • WHEEL TO ZOOM ({{ popupZoom() }}m)</span>
+            } @else {
+              <span>INTERACTIVE BIG-SCREEN STAGE</span>
+            }
+            <button
+              type="button"
+              class="modal-close-btn"
+              (click)="closePopup()"
+              aria-label="Close Big Screen 3D Popup"
+              title="Close (Esc)"
+            >
+              ✕
+            </button>
+          </div>
+        </header>
+
+        <!-- 520px Tall 3D Viewport -->
+        <div class="modal-viewport">
+          @if (activeCard.kind === 'agent-3d') {
+            <div class="modal-canvas-wrap">
+              <app-agent-3d
+                [forceOnline]="agentOnline()"
+                [customColorHex]="agentOnline() ? popupColor() : ''"
+                [isPlayground]="true"
+              />
+            </div>
+          } @else if (activeCard.kind === 'three') {
+            <div
+              class="modal-canvas-wrap"
+              (mousedown)="onPopupMouseDown($event)"
+              (mousemove)="onPopupMouseMove($event)"
+              (mouseup)="onPopupMouseUp()"
+              (mouseleave)="onPopupMouseUp()"
+              (wheel)="onPopupWheel($event)"
+            >
+              <canvas #popupThreeCanvas class="popup-canvas"></canvas>
+            </div>
+          } @else if (activeCard.kind === 'canvas3d') {
+            <div
+              class="modal-canvas-wrap"
+              (mousedown)="onPopupMouseDown($event)"
+              (mousemove)="onPopupMouseMove($event)"
+              (mouseup)="onPopupMouseUp()"
+              (mouseleave)="onPopupMouseUp()"
+              (wheel)="onPopupWheel($event)"
+            >
+              <canvas #popupCanvas3d class="popup-canvas"></canvas>
+            </div>
+          } @else if (activeCard.kind === 'waveform') {
+            <div class="modal-canvas-wrap">
+              <canvas #popupWaveCanvas class="popup-canvas"></canvas>
+            </div>
+          } @else if (activeCard.kind === 'iso-stack') {
+            <div
+              class="iso-stack-stage is-popup"
+              [class.wireframe-mode]="popupWireframe()"
+              [style.--card-accent]="popupColor()"
+            >
+              <div class="iso-stack-scene is-popup">
+                @for (layer of isoStackLayers; track layer.id; let idx = $index) {
+                  <div class="iso-layer" [style.--layer-idx]="idx">
+                    <span class="iso-layer-title font-mono">{{ layer.label }}</span>
+                    <span class="iso-layer-meta font-mono">{{ layer.meta }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div
+              class="parallax-stage is-popup"
+              (mousemove)="onParallaxMove($event)"
+              (mouseleave)="onParallaxLeave()"
+            >
+              <div
+                class="parallax-tilt-card is-popup"
+                [class.wireframe-grid]="popupWireframe()"
+                [style.--card-accent]="popupColor()"
+                [style.--glare-x]="parallaxGlareX() + '%'"
+                [style.--glare-y]="parallaxGlareY() + '%'"
+                [style.transform]="'perspective(900px) rotateX(' + parallaxTiltX() + 'deg) rotateY(' + parallaxTiltY() + 'deg)'"
+              >
+                <div class="parallax-glare"></div>
+                <div class="parallax-chip font-mono">ABHI UI // HOLOGRAM</div>
+                <div class="parallax-core-ring"></div>
+                <div class="parallax-label">3D HOLOGRAPHIC PARALLAX SURFACE</div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Popup Controls Bar -->
+        <footer class="modal-controls">
+          <div class="control-group">
+            @if (activeCard.kind === 'agent-3d') {
+              <button
+                type="button"
+                class="modal-ctrl-btn"
+                [class.active]="agentOnline()"
+                (click)="toggleAgentOnline()"
+              >
+                <span class="pulse-btn-dot" [class.online]="agentOnline()"></span>
+                <span>{{ agentOnline() ? 'Online Pulse' : 'Offline Idle' }}</span>
+              </button>
+
+              <label class="modal-ctrl-btn color-picker-pill" title="Custom AI Core Color">
+                <span class="color-swatch-fill" [style.background]="popupColor()"></span>
+                <span>Color Picker</span>
+                <input
+                  type="color"
+                  class="sr-color-input"
+                  [value]="popupColor()"
+                  (input)="onAgentColorPick($event)"
+                />
+              </label>
+            } @else {
+              <button
+                type="button"
+                class="modal-ctrl-btn"
+                [class.active]="popupWireframe()"
+                (click)="togglePopupWireframe()"
+              >
+                <span>⬡</span>
+                <span>Wireframe</span>
+              </button>
+
+              @if (activeCard.kind === 'three' || activeCard.kind === 'canvas3d') {
+                <button
+                  type="button"
+                  class="modal-ctrl-btn"
+                  [class.active]="popupAutoRotate()"
+                  (click)="togglePopupAutoRotate()"
+                >
+                  <span>⟳</span>
+                  <span>Auto-Rotate</span>
+                </button>
+              }
+            }
+          </div>
+
+          <div class="swatch-bar" role="group" aria-label="Color Swatches">
+            @for (swatch of colorSwatches; track swatch.hex) {
+              <button
+                type="button"
+                class="swatch-dot"
+                [class.selected]="popupColor() === swatch.hex"
+                [style.background]="swatch.hex"
+                [attr.aria-label]="'Select ' + swatch.name"
+                [title]="swatch.name"
+                (click)="setPopupColor(swatch.hex)"
+              ></button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="modal-ctrl-btn primary-snapshot"
+            (click)="capturePopupSnapshot()"
+          >
+            <span>📷</span>
+            <span>PNG Snapshot</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+</section>

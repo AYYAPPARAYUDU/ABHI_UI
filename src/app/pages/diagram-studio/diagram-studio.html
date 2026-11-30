@@ -1,0 +1,423 @@
+<div class="studio-shell" [class.is-fullscreen]="isFullscreen()">
+  <!-- Compact Top IDE Toolbar -->
+  <header class="studio-topbar">
+    <div class="topbar-left">
+      <span class="studio-brand-badge">ng-diagrams</span>
+      <h1 class="studio-title">Flow &amp; Architecture Studio</h1>
+      <span class="preset-pill font-mono">{{ activePreset() }}</span>
+    </div>
+
+    <div class="topbar-metrics font-mono">
+      <span class="metric-chip">Nodes: <strong>{{ nodes().length }}</strong></span>
+      <span class="metric-chip">Edges: <strong>{{ edges().length }}</strong></span>
+      @if (pendingSourceId()) {
+        <span class="metric-chip wiring-chip">Wiring active — click target input port</span>
+      }
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        class="tool-btn tool-btn-accent"
+        (click)="autoLayout()"
+        title="Arrange nodes in horizontal tiers by rank"
+      >
+        ✨ Tidy Layout
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        (click)="exportJson()"
+        title="Download diagram-workflow.json"
+      >
+        Export JSON
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        (click)="exportSvg()"
+        title="Download diagram-workflow.svg"
+      >
+        Export SVG
+      </button>
+      <button type="button" class="tool-btn" (click)="resetViewport()">Reset View</button>
+      <button type="button" class="tool-btn tool-btn-danger" (click)="clearCanvas()">Clear</button>
+      <button
+        type="button"
+        class="tool-btn tool-btn-icon"
+        [class.active]="isFullscreen()"
+        (click)="toggleFullscreen()"
+        [attr.aria-label]="isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
+        [title]="isFullscreen() ? 'Exit Fullscreen (Esc)' : 'Big-Screen Fullscreen'"
+      >
+        {{ isFullscreen() ? '✕' : '⛶' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- 3-Pane IDE Workspace -->
+  <div class="studio-workspace">
+    <!-- Left Palette -->
+    <aside class="studio-sidebar studio-palette" aria-label="Node Palette and Presets">
+      <div class="pane-section">
+        <div class="pane-header">
+          <span class="pane-title">Add Node</span>
+          <span class="pane-count font-mono">{{ paletteItems.length }}</span>
+        </div>
+        <div class="palette-list">
+          @for (item of paletteItems; track item.type) {
+            <button
+              type="button"
+              class="palette-item"
+              (click)="addNodeFromPalette(item)"
+            >
+              <span class="palette-icon" [style.color]="item.accentColor">{{ item.icon }}</span>
+              <span class="palette-meta">
+                <span class="palette-name">{{ item.type }}</span>
+                <span class="palette-sub">{{ item.defaultSubtitle }}</span>
+              </span>
+              <span class="palette-plus">+</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="pane-section pane-presets">
+        <div class="pane-header">
+          <span class="pane-title">Preset Workflows</span>
+          <span class="pane-count font-mono">{{ presetNames.length }}</span>
+        </div>
+        <div class="preset-list">
+          @for (preset of presetNames; track preset) {
+            <button
+              type="button"
+              class="preset-btn"
+              [class.active]="activePreset() === preset"
+              (click)="loadPreset(preset)"
+            >
+              <span class="preset-dot"></span>
+              <span class="preset-label">{{ preset }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Canvas -->
+    <main
+      #canvasRef
+      class="studio-canvas"
+      (pointerdown)="onCanvasPointerDown($event)"
+      (pointermove)="onCanvasPointerMove($event)"
+      (pointerup)="onCanvasPointerUp($event)"
+      aria-label="Interactive Node Graph Canvas"
+    >
+      <!-- Floating Zoom Controls -->
+      <div class="canvas-controls">
+        <button type="button" class="zoom-btn" (click)="zoomOut()" aria-label="Zoom out">−</button>
+        <span class="zoom-readout font-mono">{{ zoomPercent() }}%</span>
+        <button type="button" class="zoom-btn" (click)="zoomIn()" aria-label="Zoom in">+</button>
+        <button type="button" class="zoom-btn zoom-reset" (click)="resetViewport()" aria-label="Reset zoom and pan">Reset</button>
+      </div>
+
+      <!-- Transformed World Layer -->
+      <div class="canvas-world" [style.transform]="canvasTransform()">
+        <!-- Live SVG Cubic-Bezier Edges -->
+        <svg class="edges-layer" width="2800" height="1800" viewBox="0 0 2800 1800">
+          <defs>
+            <marker
+              id="edge-arrow"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1 L 10 5 L 0 9 z" class="edge-arrow-head"></path>
+            </marker>
+          </defs>
+
+          @for (edge of computedEdges(); track edge.id) {
+            <g class="edge-group" [class.edge-selected]="selectedEdgeId() === edge.id">
+              <path
+                class="edge-hit"
+                [attr.d]="edge.path"
+                (click)="selectEdge(edge.id, $event)"
+              ></path>
+              <path
+                class="edge-path"
+                [attr.d]="edge.path"
+                marker-end="url(#edge-arrow)"
+              ></path>
+              @if (edge.label && selectedEdgeId() !== edge.id) {
+                <g [attr.transform]="'translate(' + edge.midX + ',' + edge.midY + ')'">
+                  <rect x="-24" y="-9" width="48" height="18" rx="9" class="edge-label-bg"></rect>
+                  <text text-anchor="middle" dy="3.2" class="edge-label-text font-mono">{{ edge.label }}</text>
+                </g>
+              }
+              @if (selectedEdgeId() === edge.id) {
+                <g
+                  class="edge-delete-badge"
+                  [attr.transform]="'translate(' + edge.midX + ',' + edge.midY + ')'"
+                  (click)="removeEdge(edge.id); $event.stopPropagation()"
+                >
+                  <circle r="10" class="edge-delete-circle"></circle>
+                  <text text-anchor="middle" dy="3.5" class="edge-delete-x">×</text>
+                </g>
+              }
+            </g>
+          }
+        </svg>
+
+        <!-- Draggable Nodes Layer -->
+        @for (node of nodes(); track node.id) {
+          <div
+            class="diagram-node"
+            [class.is-selected]="selectedNodeId() === node.id"
+            [class.is-wiring-source]="pendingSourceId() === node.id"
+            [style.left.px]="node.x"
+            [style.top.px]="node.y"
+            [style.width.px]="nodeWidth"
+            [style.minHeight.px]="nodeHeight"
+            [style.--node-accent]="node.accentColor"
+            (pointerdown)="onNodePointerDown(node, $event)"
+          >
+            <div class="node-accent-bar"></div>
+
+            <!-- Input Port -->
+            <button
+              type="button"
+              class="port port-in"
+              [class.port-ready]="pendingSourceId() && pendingSourceId() !== node.id"
+              (click)="onInputPortClick(node.id, $event)"
+              aria-label="Connect input port"
+              title="Input port"
+            ></button>
+
+            <div class="node-header">
+              <span class="node-type-tag">
+                <span class="node-icon">{{ getNodeIcon(node.type) }}</span>
+                <span>{{ node.type }}</span>
+              </span>
+              <span class="node-status font-mono" [attr.data-status]="node.status">
+                {{ node.status }}
+              </span>
+            </div>
+
+            <div class="node-body">
+              <div class="node-title">{{ node.title }}</div>
+              <div class="node-subtitle font-mono">{{ node.subtitle }}</div>
+            </div>
+
+            <!-- Output Port -->
+            <button
+              type="button"
+              class="port port-out"
+              [class.port-active]="pendingSourceId() === node.id"
+              (click)="onOutputPortClick(node.id, $event)"
+              aria-label="Start connection from output port"
+              title="Output port (click to wire)"
+            ></button>
+          </div>
+        }
+      </div>
+
+      @if (nodes().length === 0) {
+        <div class="canvas-empty">
+          <p class="empty-title">Canvas is empty</p>
+          <p class="empty-sub">Click a node in the left palette or load a preset workflow.</p>
+        </div>
+      }
+
+      <!-- Live Minimap -->
+      <aside class="canvas-minimap" aria-label="Live Workflow Minimap">
+        <div class="minimap-header font-mono">
+          <span>MINIMAP</span>
+          <span>{{ nodes().length }}N · {{ edges().length }}E</span>
+        </div>
+        <svg
+          class="minimap-svg"
+          [attr.viewBox]="minimapData().viewBox"
+          preserveAspectRatio="xMidYMid meet"
+          (click)="onMinimapClick($event)"
+          title="Click anywhere on minimap to pan"
+        >
+          @for (line of minimapData().lines; track line.id) {
+            <line
+              class="minimap-edge"
+              [attr.x1]="line.x1"
+              [attr.y1]="line.y1"
+              [attr.x2]="line.x2"
+              [attr.y2]="line.y2"
+            ></line>
+          }
+          @for (node of minimapData().nodes; track node.id) {
+            <rect
+              class="minimap-node"
+              [class.is-selected]="selectedNodeId() === node.id"
+              [attr.x]="node.x"
+              [attr.y]="node.y"
+              [attr.width]="nodeWidth"
+              [attr.height]="nodeHeight"
+              rx="14"
+              [attr.fill]="node.accentColor"
+            ></rect>
+          }
+          <rect
+            class="minimap-viewport"
+            [attr.x]="minimapData().viewport.x"
+            [attr.y]="minimapData().viewport.y"
+            [attr.width]="minimapData().viewport.w"
+            [attr.height]="minimapData().viewport.h"
+            rx="10"
+          ></rect>
+        </svg>
+      </aside>
+    </main>
+
+    <!-- Right Node Inspector -->
+    <aside class="studio-sidebar studio-inspector" aria-label="Node Inspector">
+      <div class="pane-header">
+        <span class="pane-title">Node Inspector</span>
+        @if (selectedNode(); as node) {
+          <span class="pane-count font-mono">{{ node.id }}</span>
+        }
+      </div>
+
+      @if (selectedNode(); as node) {
+        <div class="inspector-form">
+          <label class="field-group">
+            <span class="field-label">Title</span>
+            <input
+              type="text"
+              class="field-input"
+              [ngModel]="node.title"
+              (ngModelChange)="updateSelectedNode('title', $event)"
+            />
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Subtitle / Contract</span>
+            <input
+              type="text"
+              class="field-input font-mono"
+              [ngModel]="node.subtitle"
+              (ngModelChange)="updateSelectedNode('subtitle', $event)"
+            />
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Node Type</span>
+            <select
+              class="field-select"
+              [ngModel]="node.type"
+              (ngModelChange)="updateSelectedNode('type', $event)"
+            >
+              @for (item of paletteItems; track item.type) {
+                <option [value]="item.type">{{ item.type }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Status Badge</span>
+            <select
+              class="field-select font-mono"
+              [ngModel]="node.status"
+              (ngModelChange)="updateSelectedNode('status', $event)"
+            >
+              @for (st of statusOptions; track st) {
+                <option [value]="st">{{ st }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="field-group">
+            <span class="field-label">Accent Color</span>
+            <div class="swatch-row">
+              @for (swatch of accentOptions; track swatch.value) {
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  [class.active]="node.accentColor === swatch.value"
+                  [style.background]="swatch.value"
+                  [attr.aria-label]="swatch.label"
+                  [title]="swatch.label"
+                  (click)="updateSelectedNode('accentColor', swatch.value)"
+                ></button>
+              }
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Add Connection</span>
+            <div class="connect-row">
+              <select
+                class="field-select"
+                [ngModel]="connectTargetId()"
+                (ngModelChange)="connectTargetId.set($event)"
+              >
+                <option value="">Select target node...</option>
+                @for (target of availableTargets(); track target.id) {
+                  <option [value]="target.id">{{ target.title }}</option>
+                }
+              </select>
+              <button
+                type="button"
+                class="connect-btn"
+                [disabled]="!connectTargetId()"
+                (click)="addConnectionFromInspector()"
+              >
+                Link
+              </button>
+            </div>
+          </div>
+
+          @if (selectedNodeConnections().length > 0) {
+            <div class="field-group">
+              <span class="field-label">Active Connections</span>
+              <div class="connections-list">
+                @for (conn of selectedNodeConnections(); track conn.id) {
+                  <div class="connection-chip">
+                    <span class="conn-dir font-mono">{{ conn.direction === 'out' ? '→' : '←' }}</span>
+                    <span class="conn-peer">{{ conn.peerTitle }}</span>
+                    <button
+                      type="button"
+                      class="conn-remove"
+                      (click)="removeEdge(conn.id)"
+                      aria-label="Remove connection"
+                    >
+                      ×
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="inspector-footer">
+            <button type="button" class="delete-node-btn" (click)="deleteSelectedNode()">
+              Delete Node
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="inspector-empty">
+          <div class="empty-icon">◈</div>
+          <p class="empty-title">No Node Selected</p>
+          <p class="empty-sub">
+            Click any node on the canvas to inspect properties, edit status, or add connections.
+          </p>
+          <ul class="tips-list font-mono">
+            <li>• Drag nodes to reposition</li>
+            <li>• Drag canvas to pan view</li>
+            <li>• Click ● out → ● in to wire</li>
+            <li>• Click edge to delete link</li>
+            <li>• Click minimap to jump view</li>
+          </ul>
+        </div>
+      }
+    </aside>
+  </div>
+</div>
