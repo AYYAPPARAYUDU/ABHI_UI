@@ -293,7 +293,7 @@
 
 .tile-wide {
   display: flex;
-  grid-column: 1 / -1;
+  grid-column: span 2;
 }
 
 .tile-top {

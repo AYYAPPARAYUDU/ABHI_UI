@@ -18,12 +18,14 @@ export class Navbar {
   @Output() openPalette = new EventEmitter<void>();
 
   navLinks = [
-    { label: 'Portfolio', route: '/portfolio', badge: '3D' },
+    { label: 'Profile', route: '/portfolio', badge: 'Home' },
+    { label: 'Quantum', route: '/quantum-worlds', badge: '6 Worlds' },
+    { label: '4D Spatial', route: '/spatial-4d', badge: '4D' },
+    { label: '3D Avatars', route: '/characters-3d', badge: 'GLB' },
     { label: 'Holo-Lab', route: '/holo-lab', badge: 'WebGL' },
-    { label: 'Components', route: '/components', badge: '25+' },
-    { label: 'DSA Engine', route: '/dsa-engine', badge: 'O(log N)' },
-    { label: 'Tech Matrix', route: '/tech-matrix', badge: 'Specs' },
-    { label: 'Theme Studio', route: '/theme-studio', badge: 'Tokens' }
+    { label: 'Graphs', route: '/dashboards', badge: 'Live' },
+    { label: 'Components', route: '/components', badge: '79+' },
+    { label: 'Engine Room', route: '/tech-matrix', badge: '4D' }
   ];
 
   onThemeCycle(): void {

@@ -66,32 +66,11 @@ export class Portfolio implements AfterViewInit, OnDestroy {
 
   readonly ecosystemWorkspaces: readonly EcosystemWorkspace[] = [
     {
-      title: 'Component Foundry',
-      route: '/components',
-      badge: '79+ Primitives',
-      description: 'Tokenized inputs, modals, data tables, and accessible UI blocks.',
-      metric: 'WCAG AAA'
-    },
-    {
-      title: 'Telemetry Dashboards',
-      route: '/dashboards',
-      badge: 'Live Metrics',
-      description: 'High-density executive analytics, KPI grids, and real-time feeds.',
-      metric: '<16ms Frame'
-    },
-    {
-      title: '3D Holo Lab',
-      route: '/holo-lab',
-      badge: 'WebGL 2.0',
-      description: 'Interactive Three.js spatial shaders, audio reactivity, and geometry.',
-      metric: '60 FPS GPU'
-    },
-    {
       title: 'Quantum Core & Colony',
       route: '/quantum-worlds',
       badge: 'Three.js 3D',
-      description: '2,400-dot Quantum Singularity Core, 37-tile Hex Colony & 10-agent swarm.',
-      metric: '4 Heavy Worlds'
+      description: '3,000-dot Quantum Singularity, 37-tile Hex Colony, Hub-Spoke Brain & Agent Office.',
+      metric: '6 Worlds'
     },
     {
       title: 'Spatial 3D & 4D Worlds',
@@ -108,11 +87,25 @@ export class Portfolio implements AfterViewInit, OnDestroy {
       metric: 'GLTF 2.0'
     },
     {
-      title: 'Analytics & Graphs',
-      route: '/diagrams',
-      badge: 'Topology',
-      description: 'Interactive node-edge architecture maps and flow visualizations.',
-      metric: 'SVG + Canvas'
+      title: '3D Holo Lab',
+      route: '/holo-lab',
+      badge: 'WebGL 2.0',
+      description: 'Interactive Three.js spatial shaders, audio reactivity, and geometry.',
+      metric: '60 FPS GPU'
+    },
+    {
+      title: 'Telemetry Dashboards',
+      route: '/dashboards',
+      badge: 'Live Metrics',
+      description: 'High-density executive analytics, Radar & Throughput graphs, and real-time feeds.',
+      metric: '<16ms Frame'
+    },
+    {
+      title: 'Component Foundry',
+      route: '/components',
+      badge: '79+ Primitives',
+      description: 'Tokenized inputs, modals, data tables, and accessible UI blocks.',
+      metric: 'WCAG AAA'
     }
   ];
 
