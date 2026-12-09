@@ -243,7 +243,7 @@ export class ThemeService {
     }
   ];
 
-  readonly mode = signal<ThemeMode>('dark');
+  readonly mode = signal<ThemeMode>('light');
   readonly currentTheme = signal<ThemeId>('fire-wine');
   readonly uiStyle = signal<UiStyleId>('glassmorphism');
   readonly uiComplexity = signal<'advanced' | 'normal'>('advanced');

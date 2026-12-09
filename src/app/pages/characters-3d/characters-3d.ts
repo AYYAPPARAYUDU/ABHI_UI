@@ -40,6 +40,7 @@ export interface CharacterModelSpec {
   glbUrl: string;
   scale: number;
   yOffset: number;
+  yRotation?: number;
   defaultClip: string;
   sourceLabel: string;
 }
@@ -154,6 +155,7 @@ export class Characters3d implements AfterViewInit, OnDestroy {
       glbUrl: 'https://threejs.org/examples/models/gltf/Soldier.glb',
       scale: 1.25,
       yOffset: -1.15,
+      yRotation: Math.PI,
       defaultClip: 'Walk',
       sourceLabel: 'Three.js GLB'
     }
@@ -181,7 +183,7 @@ export class Characters3d implements AfterViewInit, OnDestroy {
   readonly selectedMvModel = signal(this.mvModels[0]);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
-  readonly autoRotate = signal<boolean>(true);
+  readonly autoRotate = signal<boolean>(false);
   readonly animationNames = signal<string[]>([]);
   readonly activeAnimation = signal<string>('');
   readonly statusToast = signal<string | null>(null);
@@ -366,11 +368,15 @@ function Character({ actionName = 'Wave' }) {
 
   resetCamera(): void {
     this.audio.playClick();
+    this.setFrontCameraView();
+    this.notify('Camera & 3D character view reset');
+  }
+
+  private setFrontCameraView(): void {
     if (!this.camera || !this.controls) return;
-    this.camera.position.set(0, 1.0, 4.4);
+    this.camera.position.set(0, 0.85, 4.2);
     this.controls.target.set(0, 0.1, 0);
     this.controls.update();
-    this.notify('Camera & 3D character view reset');
   }
 
   downloadModelOrCode(): void {
@@ -412,7 +418,7 @@ loader.load('${spec.glbUrl}', (gltf) => {
     this.scene = new THREE.Scene();
 
     this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    this.camera.position.set(0, 1.0, 4.4);
+    this.camera.position.set(0, 0.85, 4.2);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -527,6 +533,7 @@ loader.load('${spec.glbUrl}', (gltf) => {
         const model = gltf.scene;
         model.scale.setScalar(spec.scale);
         model.position.set(0, spec.yOffset, 0);
+        model.rotation.y = spec.yRotation ?? 0;
         model.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             child.castShadow = true;
@@ -536,6 +543,7 @@ loader.load('${spec.glbUrl}', (gltf) => {
 
         this.scene.add(model);
         this.activeModelRoot = model;
+        this.setFrontCameraView();
 
         const mixer = new THREE.AnimationMixer(model);
         this.mixer = mixer;

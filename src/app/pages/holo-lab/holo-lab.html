@@ -94,7 +94,7 @@
   <!-- Responsive Grid of 3D Showcase Cards -->
   <div class="holo-grid">
     @if (activeCategory() === 'all' || activeCategory() === 'shaders') {
-      <article class="holo-card" style="padding: 0; overflow: hidden;">
+      <article class="holo-card holo-card--portrait" style="padding: 0; overflow: hidden;">
         <app-three-hologram-portrait [compact]="true" initialMode="dots" />
       </article>
     }

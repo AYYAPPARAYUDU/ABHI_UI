@@ -2,7 +2,7 @@
    ABHI UI // VOICEBOT_AN_GUI DESIGN SYSTEM & 12-THEME ENGINE
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+/* Google Fonts loaded non-blocking via index.html preconnect */
 
 :root {
   /* Default: Fire & Wine (theme-rose) */
@@ -34,8 +34,8 @@
     radial-gradient(circle at 85% 80%, rgba(255, 107, 0, 0.14) 0%, transparent 50%),
     linear-gradient(180deg, #0a0104 0%, #1a050c 100%);
 
-  /* Dynamic Layout & Surface Tokens */
-  --space-scale: 1;
+  /* Dynamic Layout & Surface Tokens (80% high-density architectural scale) */
+  --space-scale: 0.8;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -425,6 +425,16 @@ body[data-mode="light"] {
   box-sizing: border-box;
 }
 
+html {
+  font-size: 12.8px;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}
+
 html, body {
   width: 100%;
   min-height: 100%;
@@ -492,11 +502,11 @@ body[data-mode="light"]::after {
 /* Modern Layout Utilities */
 .container {
   width: 100%;
-  max-width: 1380px;
+  max-width: 1580px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
 .flex { display: flex; }

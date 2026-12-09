@@ -40,7 +40,7 @@
       >
         Export SVG
       </button>
-      <button type="button" class="tool-btn" (click)="resetViewport()">Reset View</button>
+      <button type="button" class="tool-btn" (click)="fitToView(true)" title="Fit entire diagram in view">Fit View</button>
       <button type="button" class="tool-btn tool-btn-danger" (click)="clearCanvas()">Clear</button>
       <button
         type="button"
@@ -110,6 +110,7 @@
       (pointerdown)="onCanvasPointerDown($event)"
       (pointermove)="onCanvasPointerMove($event)"
       (pointerup)="onCanvasPointerUp($event)"
+      (wheel)="onCanvasWheel($event)"
       aria-label="Interactive Node Graph Canvas"
     >
       <!-- Floating Zoom Controls -->
@@ -117,7 +118,7 @@
         <button type="button" class="zoom-btn" (click)="zoomOut()" aria-label="Zoom out">−</button>
         <span class="zoom-readout font-mono">{{ zoomPercent() }}%</span>
         <button type="button" class="zoom-btn" (click)="zoomIn()" aria-label="Zoom in">+</button>
-        <button type="button" class="zoom-btn zoom-reset" (click)="resetViewport()" aria-label="Reset zoom and pan">Reset</button>
+        <button type="button" class="zoom-btn zoom-reset" (click)="fitToView(true)" aria-label="Fit entire diagram in view">Fit</button>
       </div>
 
       <!-- Transformed World Layer -->
@@ -190,6 +191,7 @@
               type="button"
               class="port port-in"
               [class.port-ready]="pendingSourceId() && pendingSourceId() !== node.id"
+              (pointerdown)="$event.stopPropagation()"
               (click)="onInputPortClick(node.id, $event)"
               aria-label="Connect input port"
               title="Input port"
@@ -215,6 +217,7 @@
               type="button"
               class="port port-out"
               [class.port-active]="pendingSourceId() === node.id"
+              (pointerdown)="$event.stopPropagation()"
               (click)="onOutputPortClick(node.id, $event)"
               aria-label="Start connection from output port"
               title="Output port (click to wire)"
@@ -397,8 +400,29 @@
           }
 
           <div class="inspector-footer">
+            <button type="button" class="tool-btn" (click)="duplicateSelectedNode()">
+              Duplicate
+            </button>
             <button type="button" class="delete-node-btn" (click)="deleteSelectedNode()">
               Delete Node
+            </button>
+          </div>
+        </div>
+      } @else if (selectedEdge(); as edge) {
+        <div class="inspector-form">
+          <label class="field-group">
+            <span class="field-label">Edge Label</span>
+            <input
+              type="text"
+              class="field-input font-mono"
+              [ngModel]="edge.label || ''"
+              (ngModelChange)="updateSelectedEdgeLabel($event)"
+              placeholder="e.g. async, JSON..."
+            />
+          </label>
+          <div class="inspector-footer">
+            <button type="button" class="delete-node-btn" (click)="removeEdge(edge.id)">
+              Delete Edge
             </button>
           </div>
         </div>

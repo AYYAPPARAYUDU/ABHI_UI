@@ -3,7 +3,7 @@
        1. 2-COLUMN EXECUTIVE HERO + 3D SHOWCASE STAGE
        ===================================================================== -->
   <section class="hero-bento" aria-label="Introduction and 3D Showcase">
-    <div class="hero-left">
+    <div class="hero-left glass-surface hero-animate-in">
       <div class="hero-eyebrow">
         <span class="role-pill">
           <span class="status-dot" aria-hidden="true"></span>
@@ -16,7 +16,22 @@
         <span class="name-gradient">{{ profile.name }}</span>
       </h1>
 
+      <div class="typing-line font-mono" aria-live="polite">
+        <span class="typing-prefix">&gt;</span>
+        <span class="typing-text">{{ typedHeadline() }}</span>
+        <span class="typing-cursor" aria-hidden="true">|</span>
+      </div>
+
       <p class="hero-bio">{{ profile.bioSummary }}</p>
+
+      <div class="hero-kpi-row" aria-label="Platform highlights">
+        @for (m of heroMetrics; track m.label) {
+          <div class="hero-kpi-item">
+            <span class="kpi-val font-mono">{{ m.value }}</span>
+            <span class="kpi-lbl">{{ m.label }}</span>
+          </div>
+        }
+      </div>
 
       <div class="capability-chips" aria-label="Core capabilities">
         @for (cap of heroCapabilities; track cap) {

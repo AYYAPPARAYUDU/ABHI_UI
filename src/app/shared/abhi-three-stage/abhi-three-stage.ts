@@ -69,7 +69,7 @@ const HUB_SPOKE_PODS: readonly { name: string; hex: number }[] = [
         position: relative;
         width: 100%;
         height: 100%;
-        min-height: 180px;
+        min-height: 140px;
         overflow: hidden;
       }
       .abhi-stage-canvas {
@@ -124,6 +124,8 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
   private renderer?: THREE.WebGLRenderer;
   private controls?: OrbitControls;
   private resizeObserver?: ResizeObserver;
+  private intersectionObserver?: IntersectionObserver;
+  private isVisibleInViewport = true;
   private rafId: number | null = null;
   private rootGroup?: THREE.Group;
 
@@ -186,6 +188,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.intersectionObserver?.disconnect();
     this.resizeObserver?.disconnect();
     this.controls?.dispose();
     this.clearRootGroup();
@@ -253,25 +256,37 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !this.compact,
       alpha: true,
       powerPreference: 'high-performance'
     });
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.compact ? 1.5 : 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.setClearColor(0x000000, 0);
 
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.06;
-    this.controls.enableZoom = this.interactive;
-    this.controls.enableRotate = this.interactive;
-    this.controls.enablePan = false;
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 64;
-    this.controls.autoRotate = this.autoRotate;
-    this.controls.autoRotateSpeed = this.compact ? 0.9 : 0.65;
+    if (this.interactive) {
+      this.controls = new OrbitControls(this.camera, canvas);
+      this.controls.enableDamping = true;
+      this.controls.dampingFactor = 0.06;
+      this.controls.enableZoom = true;
+      this.controls.enableRotate = true;
+      this.controls.enablePan = false;
+      this.controls.minDistance = 8;
+      this.controls.maxDistance = 64;
+      this.controls.autoRotate = this.autoRotate;
+      this.controls.autoRotateSpeed = this.compact ? 0.9 : 0.65;
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          this.isVisibleInViewport = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.05 }
+      );
+      this.intersectionObserver.observe(wrap);
+    }
 
     // Exact ABHI ThreeSceneManagerService Lighting
     this.scene.add(new THREE.AmbientLight(0x0284c7, 1.8));
@@ -1166,7 +1181,11 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     const start = performance.now();
     const tick = (now: number) => {
       this.rafId = requestAnimationFrame(tick);
+      if (!this.isVisibleInViewport) return;
       const t = (now - start) * 0.001;
+      if (!this.controls && this.autoRotate && this.rootGroup) {
+        this.rootGroup.rotation.y = t * 0.14;
+      }
 
       if (this.starField) this.starField.rotation.y = t * 0.02;
 

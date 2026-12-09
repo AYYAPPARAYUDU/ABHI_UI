@@ -1,11 +1,11 @@
 .portfolio-shell {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1580px;
   margin: 0 auto;
-  padding: 0.75rem 1.25rem 2.5rem;
+  padding: 0.4rem 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  gap: 1.05rem;
   font-family: var(--font-main);
   color: var(--text-primary);
 }
@@ -46,23 +46,104 @@
    ===================================================================== */
 .hero-bento {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 1.15rem;
   align-items: stretch;
+  width: 100%;
 }
 
 .hero-left {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.9rem;
-  padding: 0.5rem 0;
+  align-items: center;
+  text-align: center;
+  gap: 0.65rem;
+  padding: 1.25rem 1.4rem;
+}
+
+.hero-animate-in {
+  animation: heroEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.typing-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.78rem;
+  border-radius: var(--radius-full);
+  background: var(--badge-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-height: 28px;
+}
+
+.typing-prefix {
+  opacity: 0.65;
+}
+
+.typing-cursor {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--accent);
+  animation: cursorBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.hero-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 460px;
+}
+
+.hero-kpi-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.42rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+}
+
+.kpi-val {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.kpi-lbl {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
 }
 
 .hero-eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: center;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
@@ -118,6 +199,7 @@
 .capability-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.45rem;
 }
 
@@ -136,8 +218,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
-  padding-top: 0.35rem;
+  padding-top: 0.2rem;
 }
 
 .btn-exec-primary {
@@ -210,9 +293,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.7rem;
-  padding: 0.85rem 0.95rem;
-  min-height: 360px;
+  gap: 0.5rem;
+  padding: 0.65rem 0.78rem;
+  min-height: 215px;
   overflow: hidden;
 }
 
@@ -247,7 +330,7 @@
 .showcase-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.55rem;
   flex: 1;
 
   @media (max-width: 960px) {
@@ -264,8 +347,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.65rem 0.75rem;
+  gap: 0.28rem;
+  padding: 0.48rem 0.58rem;
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
   border: 1px solid var(--glass-border);
@@ -288,7 +371,7 @@
 }
 
 .tile-featured {
-  min-height: 158px;
+  min-height: 112px;
 }
 
 .tile-wide {
@@ -342,12 +425,12 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 58px;
+  height: 46px;
   overflow: hidden;
 }
 
 .preview-orb {
-  height: 108px;
+  height: 76px;
 }
 
 .tesseract-mini-canvas {
@@ -436,6 +519,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
@@ -618,14 +702,14 @@
 .ecosystem-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.65rem;
 }
 
 .eco-card {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 1rem 1.05rem;
+  gap: 0.38rem;
+  padding: 0.72rem 0.8rem;
   text-decoration: none;
   color: inherit;
 }
@@ -705,15 +789,15 @@
 .projects-bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.7rem;
 }
 
 .project-bento-card {
   grid-column: span 5;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 1.1rem 1.2rem;
+  gap: 0.5rem;
+  padding: 0.85rem 0.95rem;
 }
 
 .project-bento-card.project-wide {

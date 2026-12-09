@@ -1,7 +1,7 @@
 .foundry-showcase-layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  height: calc(100vh - 64px);
+  grid-template-columns: 196px 1fr;
+  height: calc(100vh - 58px);
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-main, var(--font-sans));
@@ -29,7 +29,7 @@
    LEFT COMPACT SIDEBAR (240px desktop / drawer mobile)
    ======================================================== */
 .showcase-sidebar {
-  width: 240px;
+  width: 196px;
   background: var(--bg-surface, var(--glass-bg, var(--bg-secondary)));
   backdrop-filter: blur(var(--glass-blur, 20px));
   -webkit-backdrop-filter: blur(var(--glass-blur, 20px));
@@ -446,8 +446,8 @@
    ======================================================== */
 .showcase-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 0.62rem;
 
   &.two-col-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -485,12 +485,12 @@
   }
 
   .showcase-card-body {
-    padding: 0.95rem 0.85rem;
+    padding: 0.72rem 0.65rem;
     display: flex;
     align-items: center;
     justify-content: center;
     flex: 1;
-    min-height: 92px;
+    min-height: 74px;
 
     &.col-body {
       flex-direction: column;

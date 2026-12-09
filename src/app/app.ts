@@ -1,11 +1,14 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { Dock } from './core/components/dock/dock';
 import { CommandPalette } from './core/components/command-palette/command-palette';
 import { SettingsDrawer } from './core/components/settings-drawer/settings-drawer';
 import { AdminModal } from './core/components/admin-modal/admin-modal';
 import { AudioService } from './core/services/audio';
 import { AuthService } from './core/services/auth';
+import { SeoService } from './core/services/seo';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +20,21 @@ import { AuthService } from './core/services/auth';
 export class App {
   audio = inject(AudioService);
   auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.seo.updateForRoute(this.router.url);
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((e) => {
+        this.seo.updateForRoute(e.urlAfterRedirects);
+      });
+  }
 
   isCmdPaletteOpen = signal<boolean>(false);
   isSettingsOpen = signal<boolean>(false);

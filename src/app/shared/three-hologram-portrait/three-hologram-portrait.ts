@@ -143,7 +143,7 @@ export type PortraitCrop = 'portrait' | 'full-body';
     .holo-canvas-stage {
       position: relative;
       width: 100%;
-      height: 410px;
+      height: 325px;
       border-radius: 12px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb, 242, 78, 144), 0.1), rgba(8, 6, 12, 0.82) 85%);
@@ -156,7 +156,7 @@ export type PortraitCrop = 'portrait' | 'full-body';
     }
 
     .is-compact .holo-canvas-stage {
-      height: 290px;
+      height: 230px;
     }
 
     .holo-webgl-canvas {

@@ -1,13 +1,16 @@
 import {
+  AfterViewInit,
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
+  PLATFORM_ID,
   computed,
   inject,
   signal,
   viewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AudioService } from '../../core/services/audio';
 
@@ -87,9 +90,14 @@ const NODE_HEIGHT = 86;
   templateUrl: './diagram-studio.html',
   styleUrl: './diagram-studio.scss'
 })
-export class DiagramStudio {
+export class DiagramStudio implements AfterViewInit, OnDestroy {
   private readonly audio = inject(AudioService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly canvasRef = viewChild<ElementRef<HTMLElement>>('canvasRef');
+  private resizeObserver?: ResizeObserver;
+
+  readonly canvasWidth = signal<number>(860);
+  readonly canvasHeight = signal<number>(520);
 
   readonly nodeWidth = NODE_WIDTH;
   readonly nodeHeight = NODE_HEIGHT;
@@ -262,6 +270,12 @@ export class DiagramStudio {
     return result;
   });
 
+  readonly selectedEdge = computed<DiagramEdge | null>(() => {
+    const id = this.selectedEdgeId();
+    if (!id) return null;
+    return this.edges().find((e) => e.id === id) ?? null;
+  });
+
   readonly minimapData = computed(() => {
     const nodeList = this.nodes();
     const edgeList = this.edges();
@@ -282,9 +296,8 @@ export class DiagramStudio {
     const width = Math.max(600, maxX - minX);
     const height = Math.max(360, maxY - minY);
 
-    const canvasEl = this.canvasRef()?.nativeElement;
-    const viewW = canvasEl?.clientWidth || 820;
-    const viewH = canvasEl?.clientHeight || 500;
+    const viewW = this.canvasWidth();
+    const viewH = this.canvasHeight();
     const scale = this.zoom();
 
     const vpX = -this.panX() / scale;
@@ -326,13 +339,48 @@ export class DiagramStudio {
   );
 
   constructor() {
-    this.loadPreset('AI VoiceBot Pipeline');
+    this.loadPreset('AI VoiceBot Pipeline', false);
   }
 
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isFullscreen()) {
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
+    const el = this.canvasRef()?.nativeElement;
+    if (el) {
+      this.syncCanvasMetrics(el);
+      this.resizeObserver = new ResizeObserver(() => {
+        this.syncCanvasMetrics(el);
+      });
+      this.resizeObserver.observe(el);
+    }
+    requestAnimationFrame(() => this.fitToView(false));
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  private syncCanvasMetrics(el: HTMLElement): void {
+    if (el.clientWidth > 0 && el.clientHeight > 0) {
+      this.canvasWidth.set(el.clientWidth);
+      this.canvasHeight.set(el.clientHeight);
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.isFullscreen()) {
       this.isFullscreen.set(false);
+      requestAnimationFrame(() => this.fitToView(false));
+      return;
+    }
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (this.selectedEdgeId()) {
+        this.removeEdge(this.selectedEdgeId()!);
+      } else if (this.selectedNodeId()) {
+        this.deleteSelectedNode();
+      }
     }
   }
 
@@ -340,17 +388,19 @@ export class DiagramStudio {
     return this.paletteItems.find((p) => p.type === type)?.icon ?? '◆';
   }
 
-  loadPreset(preset: PresetKey): void {
-    this.audio.playToggle();
+  loadPreset(preset: PresetKey, playAudio = true): void {
+    if (playAudio) this.audio.playToggle();
     this.activePreset.set(preset);
     this.selectedEdgeId.set(null);
     this.pendingSourceId.set(null);
-    this.resetViewport(false);
 
     const def = this.getPresetDefinition(preset);
     this.nodes.set(def.nodes);
     this.edges.set(def.edges);
     this.selectedNodeId.set(def.selectedNodeId);
+    if (this.isBrowser) {
+      requestAnimationFrame(() => this.fitToView(false));
+    }
   }
 
   private getPresetDefinition(preset: PresetKey): PresetDefinition {
@@ -929,7 +979,7 @@ export class DiagramStudio {
         return coords ? { ...n, x: coords.x, y: coords.y } : n;
       })
     );
-    this.resetViewport(false);
+    this.fitToView(false);
   }
 
   exportJson(): void {
@@ -1023,6 +1073,96 @@ export class DiagramStudio {
   toggleFullscreen(): void {
     this.audio.playToggle();
     this.isFullscreen.update((v) => !v);
+    if (this.isBrowser) {
+      requestAnimationFrame(() => {
+        const el = this.canvasRef()?.nativeElement;
+        if (el) this.syncCanvasMetrics(el);
+        this.fitToView(false);
+      });
+    }
+  }
+
+  fitToView(playAudio = true): void {
+    if (playAudio) this.audio.playToggle();
+    const list = this.nodes();
+    const el = this.canvasRef()?.nativeElement;
+    if (el) this.syncCanvasMetrics(el);
+
+    if (list.length === 0) {
+      this.zoom.set(1);
+      this.panX.set(0);
+      this.panY.set(0);
+      return;
+    }
+
+    const viewW = el?.clientWidth || this.canvasWidth();
+    const viewH = el?.clientHeight || this.canvasHeight();
+    const minX = Math.min(...list.map((n) => n.x));
+    const minY = Math.min(...list.map((n) => n.y));
+    const maxX = Math.max(...list.map((n) => n.x + NODE_WIDTH));
+    const maxY = Math.max(...list.map((n) => n.y + NODE_HEIGHT));
+
+    const contentW = Math.max(240, maxX - minX);
+    const contentH = Math.max(140, maxY - minY);
+    const pad = 44;
+
+    const scale = Math.max(
+      0.42,
+      Math.min(1.02, Math.min((viewW - pad * 2) / contentW, (viewH - pad * 2) / contentH))
+    );
+    const nextZoom = Number(scale.toFixed(2));
+    const cx = minX + contentW / 2;
+    const cy = minY + contentH / 2;
+
+    this.zoom.set(nextZoom);
+    this.panX.set(Math.round(viewW / 2 - cx * nextZoom));
+    this.panY.set(Math.round(viewH / 2 - cy * nextZoom));
+  }
+
+  onCanvasWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const el = this.canvasRef()?.nativeElement;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pointerX = event.clientX - rect.left;
+    const pointerY = event.clientY - rect.top;
+
+    const oldZoom = this.zoom();
+    const factor = event.deltaY < 0 ? 1.1 : 0.9;
+    const nextZoom = Math.max(0.35, Math.min(2.0, Number((oldZoom * factor).toFixed(2))));
+    if (nextZoom === oldZoom) return;
+
+    const worldX = (pointerX - this.panX()) / oldZoom;
+    const worldY = (pointerY - this.panY()) / oldZoom;
+
+    this.zoom.set(nextZoom);
+    this.panX.set(Math.round(pointerX - worldX * nextZoom));
+    this.panY.set(Math.round(pointerY - worldY * nextZoom));
+  }
+
+  updateSelectedEdgeLabel(label: string): void {
+    const id = this.selectedEdgeId();
+    if (!id) return;
+    this.edges.update((list) =>
+      list.map((e) => (e.id === id ? { ...e, label: label.trim() || undefined } : e))
+    );
+  }
+
+  duplicateSelectedNode(): void {
+    const src = this.selectedNode();
+    if (!src) return;
+    this.audio.playClick();
+    this.nodeCounter += 1;
+    const clone: DiagramNode = {
+      ...src,
+      id: `node-${this.nodeCounter}`,
+      title: `${src.title} Copy`,
+      x: src.x + 36,
+      y: src.y + 36
+    };
+    this.nodes.update((list) => [...list, clone]);
+    this.selectedNodeId.set(clone.id);
+    this.selectedEdgeId.set(null);
   }
 
   onMinimapClick(event: MouseEvent): void {
@@ -1275,10 +1415,7 @@ export class DiagramStudio {
   }
 
   resetViewport(playAudio = true): void {
-    if (playAudio) this.audio.playToggle();
-    this.zoom.set(1);
-    this.panX.set(0);
-    this.panY.set(0);
+    this.fitToView(playAudio);
   }
 
   clearCanvas(): void {

@@ -47,8 +47,24 @@ export class Portfolio implements AfterViewInit, OnDestroy {
 
   private tesseractRafId: number | null = null;
   private tesseractAngle = 0;
+  private typingTimerId: ReturnType<typeof setTimeout> | null = null;
 
   readonly profile: ProfileConfig = PROFILE_DATA;
+
+  readonly typedRoles: readonly string[] = [
+    'Angular 22 & Three.js Architect',
+    'WebGL Shader & 4D Spatial Engineer',
+    'Multi-Agent AI Interface Builder',
+    'Zero-Runtime Design System Creator'
+  ];
+  readonly typedHeadline = signal<string>('Angular 22 & Three.js Architect');
+
+  readonly heroMetrics: readonly { value: string; label: string }[] = [
+    { value: '11', label: 'Live Modules' },
+    { value: '32K', label: '3D Particles' },
+    { value: '103+', label: 'UI Primitives' },
+    { value: '12', label: 'Themes' }
+  ];
 
   readonly heroCapabilities: readonly string[] = [
     'Angular 22',
@@ -176,6 +192,7 @@ export class Portfolio implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.startTesseractLoop();
+      this.startTypingEffect();
     }
   }
 
@@ -184,6 +201,48 @@ export class Portfolio implements AfterViewInit, OnDestroy {
       cancelAnimationFrame(this.tesseractRafId);
       this.tesseractRafId = null;
     }
+    if (this.typingTimerId !== null) {
+      clearTimeout(this.typingTimerId);
+      this.typingTimerId = null;
+    }
+  }
+
+  private startTypingEffect(): void {
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+
+    const tick = (): void => {
+      const target = this.typedRoles[phraseIdx];
+      let delayMs = 55;
+
+      if (!isDeleting) {
+        charIdx += 1;
+        this.typedHeadline.set(target.slice(0, charIdx));
+        if (charIdx >= target.length) {
+          isDeleting = true;
+          delayMs = 1750;
+        }
+      } else {
+        charIdx = Math.max(0, charIdx - 1);
+        this.typedHeadline.set(target.slice(0, charIdx));
+        delayMs = 28;
+        if (charIdx === 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % this.typedRoles.length;
+          delayMs = 240;
+        }
+      }
+
+      this.typingTimerId = setTimeout(() => {
+        this.ngZone.run(tick);
+      }, delayMs);
+    };
+
+    this.typedHeadline.set('');
+    this.ngZone.runOutsideAngular(() => {
+      this.typingTimerId = setTimeout(() => this.ngZone.run(tick), 160);
+    });
   }
 
   private startTesseractLoop(): void {
