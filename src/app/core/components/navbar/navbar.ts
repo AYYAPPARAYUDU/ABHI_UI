@@ -25,7 +25,8 @@ export class Navbar {
     { label: 'Holo-Lab', route: '/holo-lab', badge: 'WebGL' },
     { label: 'Graphs', route: '/dashboards', badge: 'Live' },
     { label: 'Components', route: '/components', badge: '79+' },
-    { label: 'Engine Room', route: '/tech-matrix', badge: '4D' }
+    { label: 'Engine Room', route: '/tech-matrix', badge: '4D' },
+    { label: 'Design Tokens', route: '/theme-studio', badge: '12' }
   ];
 
   onThemeCycle(): void {

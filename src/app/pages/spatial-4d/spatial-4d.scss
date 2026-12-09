@@ -1,5 +1,5 @@
 .spatial-page {
-  padding: 0.75rem 1.25rem 4.25rem;
+  padding: 0.45rem 1.15rem 3.5rem;
   max-width: 1580px;
   margin: 0 auto;
   color: var(--text-primary);
@@ -14,10 +14,11 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  padding-bottom: 0.85rem;
-  margin-bottom: 1rem;
+  padding-bottom: 0.45rem;
+  padding-right: 3.4rem;
+  margin-bottom: 0.65rem;
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -101,7 +102,7 @@
 .spatial-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.68rem;
+  gap: 0.55rem;
 
   @media (max-width: 1120px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,7 +188,7 @@
 .card-viewport {
   position: relative;
   width: 100%;
-  height: 162px;
+  height: 132px;
   background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.03), transparent 72%);
   cursor: grab;
   user-select: none;
@@ -204,7 +205,7 @@
 }
 
 .card-body {
-  padding: 0.62rem 0.75rem 0.45rem;
+  padding: 0.42rem 0.58rem 0.28rem;
 }
 
 .card-title {
@@ -229,7 +230,7 @@
 
 .card-controls {
   margin-top: auto;
-  padding: 0.52rem 0.75rem 0.65rem;
+  padding: 0.36rem 0.58rem 0.42rem;
   border-top: 1px solid var(--glass-border);
 }
 
