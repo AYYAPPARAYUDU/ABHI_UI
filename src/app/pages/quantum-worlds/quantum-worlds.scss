@@ -131,7 +131,7 @@
 .card-stage-preview {
   width: 100%;
   height: clamp(148px, 21vh, 178px);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 22%, #0d1324) 0%, #070b15 88%);
+  background: radial-gradient(circle at 50% 45%, var(--accent-glow), var(--bg-secondary) 85%);
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -172,7 +172,7 @@
   height: min(90dvh, 860px);
   border-radius: var(--radius-lg);
   border: 1px solid var(--glass-border);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, #0c1122) 0%, #060912 88%);
+  background: radial-gradient(circle at 50% 45%, var(--accent-glow), var(--bg-primary) 85%);
   display: flex;
   flex-direction: column;
   overflow: hidden;

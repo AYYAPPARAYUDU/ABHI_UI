@@ -47,10 +47,9 @@
 .hero-bento {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(0.9rem, 2vw, 1.65rem);
-  align-items: center;
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+  align-items: stretch;
   width: 100%;
-  padding-right: 2.5rem;
 }
 
 .hero-left {
@@ -59,8 +58,8 @@
   justify-content: center;
   align-items: flex-start;
   text-align: left;
-  gap: 0.72rem;
-  padding: 0.35rem 0;
+  gap: 0.7rem;
+  padding: 1.25rem 1.45rem;
 }
 
 .hero-animate-in {
@@ -1360,13 +1359,11 @@
 @media (max-width: 1024px) {
   .hero-bento {
     grid-template-columns: 1fr;
-    padding-right: 0;
   }
 
   .hero-left {
     align-items: center;
     text-align: center;
-    padding-right: 2rem;
   }
 
   .hero-eyebrow,

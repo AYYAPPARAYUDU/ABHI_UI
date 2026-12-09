@@ -41,12 +41,17 @@ interface WarehousePackage {
 }
 
 interface ThemePalette {
+  isDark: boolean;
   accent: string;
   accentSecondary: string;
   textPrimary: string;
   textMuted: string;
   cyberCyan: string;
   bgSecondary: string;
+  surfaceTint: string;
+  surfaceTintStrong: string;
+  strokeTint: string;
+  gridTint: string;
 }
 
 @Component({
@@ -425,13 +430,19 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
 
   private readThemePalette(): ThemePalette {
     const style = getComputedStyle(document.documentElement);
+    const isDark = document.body.getAttribute('data-mode') !== 'light';
     return {
+      isDark,
       accent: style.getPropertyValue('--accent').trim() || '#F24E90',
       accentSecondary: style.getPropertyValue('--accent-secondary').trim() || '#FF6B00',
-      textPrimary: style.getPropertyValue('--text-primary').trim() || '#ffffff',
-      textMuted: style.getPropertyValue('--text-muted').trim() || '#9a7585',
-      cyberCyan: style.getPropertyValue('--cyber-cyan').trim() || '#00f0ff',
-      bgSecondary: style.getPropertyValue('--bg-secondary').trim() || '#1a050c'
+      textPrimary: style.getPropertyValue('--text-primary').trim() || (isDark ? '#ffffff' : '#0f172a'),
+      textMuted: style.getPropertyValue('--text-muted').trim() || '#64748b',
+      cyberCyan: isDark ? (style.getPropertyValue('--cyber-cyan').trim() || '#00f0ff') : '#0284c7',
+      bgSecondary: style.getPropertyValue('--bg-secondary').trim() || (isDark ? '#1a050c' : '#f1f5f9'),
+      surfaceTint: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)',
+      surfaceTintStrong: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)',
+      strokeTint: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(15, 23, 42, 0.24)',
+      gridTint: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.12)'
     };
   }
 
@@ -530,7 +541,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     const rotX = this.dragRotX;
 
     // Subtle 4D coordinate grid backdrop
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.strokeStyle = palette.gridTint;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(cx, cy, scale * 1.45, 0, Math.PI * 2);
@@ -632,9 +643,9 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     const roadY = h * 0.76;
 
     // Ground & highway strip
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.fillStyle = palette.surfaceTint;
     ctx.fillRect(0, roadY, w, h - roadY);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = palette.strokeTint;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, roadY);
@@ -643,7 +654,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
 
     // Scrolling road dashes during transit
     const dashScroll = stage === 'transit' ? (this.simTime * 190) % 44 : 0;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.strokeStyle = palette.strokeTint;
     ctx.lineWidth = 2;
     ctx.setLineDash([18, 26]);
     ctx.lineDashOffset = dashScroll;
@@ -656,8 +667,8 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     // Warehouse dock on left
     const dockW = isModal ? 86 : 56;
     const dockH = isModal ? 96 : 64;
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillStyle = palette.surfaceTint;
+    ctx.strokeStyle = palette.strokeTint;
     ctx.lineWidth = 1.2;
     ctx.fillRect(14, roadY - dockH, dockW, dockH);
     ctx.strokeRect(14, roadY - dockH, dockW, dockH);
@@ -707,7 +718,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     }
 
     // Truck cargo bay (3D isometric depth offset)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.fillStyle = palette.surfaceTintStrong;
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 1.6;
     ctx.fillRect(truckX, truckY, truckW * 0.72, truckH);
@@ -720,7 +731,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     ctx.lineTo(truckX + truckW * 0.72 + 10, truckY - 8);
     ctx.lineTo(truckX + truckW * 0.72, truckY);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.fillStyle = palette.surfaceTintStrong;
     ctx.fill();
     ctx.stroke();
 
@@ -896,8 +907,8 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     const beltW = beltRight - beltLeft;
 
     // Conveyor track
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.fillStyle = palette.surfaceTint;
+    ctx.strokeStyle = palette.strokeTint;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(beltLeft, beltY, beltW, beltH, beltH / 2);
@@ -1009,7 +1020,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     // Globe outer sphere
     ctx.beginPath();
     ctx.arc(cx, cy, globeR, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.fillStyle = palette.surfaceTint;
     ctx.fill();
     ctx.strokeStyle = palette.cyberCyan;
     ctx.globalAlpha = 0.45;
@@ -1050,7 +1061,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(orbitTilt);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = palette.strokeTint;
     ctx.setLineDash([4, 6]);
     ctx.beginPath();
     ctx.ellipse(0, 0, orbitRx, orbitRy, 0, 0, Math.PI * 2);
@@ -1125,8 +1136,8 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     ctx.fill();
 
     // Isometric desk top
-    ctx.fillStyle = mode === 'daylight' ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.06)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillStyle = palette.surfaceTintStrong;
+    ctx.strokeStyle = palette.strokeTint;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(cx - 115 * s, cy + 6 * s);
@@ -1166,15 +1177,15 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     drawMonitor(cx + 4 * s, cy - 76 * s, 56 * s, 36 * s, 6 * s);
 
     // Mechanical keyboard
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillStyle = palette.surfaceTintStrong;
     ctx.strokeStyle = screenColor;
     ctx.lineWidth = 1;
     ctx.fillRect(cx - 32 * s, cy - 10 * s, 52 * s, 14 * s);
     ctx.strokeRect(cx - 32 * s, cy - 10 * s, 52 * s, 14 * s);
 
     // Server tower on right side of desk
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillStyle = palette.surfaceTint;
+    ctx.strokeStyle = palette.strokeTint;
     ctx.fillRect(cx + 68 * s, cy - 54 * s, 26 * s, 48 * s);
     ctx.strokeRect(cx + 68 * s, cy - 54 * s, 26 * s, 48 * s);
     // Pulsing LED strip on tower
@@ -1349,7 +1360,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
     ];
 
     // 1. Isometric Office Floor Grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.strokeStyle = palette.gridTint;
     ctx.lineWidth = 1;
     for (let g = -120; g <= 120; g += 30) {
       const [x1, y1] = iso(g, 0, -120);
@@ -1404,7 +1415,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
 
       // Desk Pad
       const [deskX, deskY] = iso(dx, 2, dz);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillStyle = palette.surfaceTint;
       ctx.strokeStyle = `${ag.color}88`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -1436,7 +1447,7 @@ export class Spatial4d implements AfterViewInit, OnDestroy {
       ctx.beginPath();
       ctx.arc(px, py, 6.5 * s, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = palette.isDark ? '#ffffff' : '#0f172a';
       ctx.beginPath();
       ctx.arc(px, py - 9 * s, 4 * s, 0, Math.PI * 2);
       ctx.fill();

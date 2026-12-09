@@ -189,7 +189,7 @@
   position: relative;
   width: 100%;
   height: clamp(134px, 18.5vh, 162px);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, #0c1222) 0%, #060912 88%);
+  background: radial-gradient(circle at 50% 45%, var(--accent-glow), var(--bg-secondary) 85%);
   border-bottom: 1px solid var(--glass-border);
   cursor: grab;
   user-select: none;
@@ -413,7 +413,7 @@
 .modal-viewport {
   width: 100%;
   height: clamp(300px, 58vh, 520px);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, #0c1222) 0%, #060912 88%);
+  background: radial-gradient(circle at 50% 45%, var(--accent-glow), var(--bg-secondary) 85%);
   cursor: grab;
   user-select: none;
 
