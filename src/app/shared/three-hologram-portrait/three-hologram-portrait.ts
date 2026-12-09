@@ -27,7 +27,7 @@ export type PortraitCrop = 'portrait' | 'full-body';
     <div class="holo-portrait-shell" [class.is-compact]="compact">
       <!-- Top HUD -->
       <div class="holo-hud-top font-mono">
-        <span class="holo-tag">3D_DOTS // 32,000 PARTICLES</span>
+        <span class="holo-tag">3D_DOTS // 46,080 PARTICLES</span>
         <div class="holo-hud-right">
           <button
             type="button"
@@ -389,15 +389,19 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
     if (!this.scene || !this.croppedCanvas) return;
     this.disposePoints();
 
-    const cols = 160;
-    const rows = 200;
+    const cols = 192;
+    const rows = 240;
     const sampleCanvas = document.createElement('canvas');
     sampleCanvas.width = cols;
     sampleCanvas.height = rows;
     const sCtx = sampleCanvas.getContext('2d');
     if (!sCtx) return;
 
+    sCtx.imageSmoothingEnabled = true;
+    sCtx.imageSmoothingQuality = 'high';
+    sCtx.filter = 'contrast(1.06) saturate(1.08)';
     sCtx.drawImage(this.croppedCanvas, 0, 0, cols, rows);
+    sCtx.filter = 'none';
     const imgData = sCtx.getImageData(0, 0, cols, rows).data;
 
     const total = cols * rows;
@@ -439,7 +443,7 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
         colors[idx3 + 1] = g;
         colors[idx3 + 2] = b;
 
-        sizes[idx1] = 2.25 * (0.7 + 0.3 * fade);
+        sizes[idx1] = 2.0 * (0.76 + 0.24 * fade);
         alphas[idx1] = fade;
 
         idx3 += 3;
@@ -491,7 +495,7 @@ export class ThreeHologramPortrait implements AfterViewInit, OnDestroy {
           vec2 c = gl_PointCoord - vec2(0.5);
           float d = length(c);
           if (d > 0.5) discard;
-          float circle = smoothstep(0.5, 0.42, d);
+          float circle = smoothstep(0.5, 0.34, d);
           gl_FragColor = vec4(vColor, vAlpha * circle);
         }
       `

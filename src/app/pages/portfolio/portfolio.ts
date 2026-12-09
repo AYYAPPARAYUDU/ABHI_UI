@@ -61,7 +61,7 @@ export class Portfolio implements AfterViewInit, OnDestroy {
 
   readonly heroMetrics: readonly { value: string; label: string }[] = [
     { value: '11', label: 'Live Modules' },
-    { value: '32K', label: '3D Particles' },
+    { value: '46K', label: '3D Particles' },
     { value: '103+', label: 'UI Primitives' },
     { value: '12', label: 'Themes' }
   ];
