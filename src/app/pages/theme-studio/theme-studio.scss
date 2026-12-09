@@ -2,15 +2,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding-top: 0.3rem;
-  padding-bottom: 3.5rem;
+  padding: 0.45rem clamp(0.85rem, 2vw, 1.35rem) 5.5rem;
 }
 
 .studio-header {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  padding-right: 3.4rem;
+  padding-right: 3.8rem;
 }
 
 .header-top-row {

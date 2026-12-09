@@ -55,7 +55,7 @@ const HUB_SPOKE_PODS: readonly { name: string; hex: number }[] = [
   imports: [CommonModule],
   template: `
     <div class="abhi-stage-wrap" #stageWrap>
-      <canvas #stageCanvas class="abhi-stage-canvas"></canvas>
+      <canvas #stageCanvas class="abhi-stage-canvas" [class.is-static]="!interactive"></canvas>
     </div>
   `,
   styles: [
@@ -69,7 +69,7 @@ const HUB_SPOKE_PODS: readonly { name: string; hex: number }[] = [
         position: relative;
         width: 100%;
         height: 100%;
-        min-height: 140px;
+        min-height: 120px;
         overflow: hidden;
       }
       .abhi-stage-canvas {
@@ -77,6 +77,9 @@ const HUB_SPOKE_PODS: readonly { name: string; hex: number }[] = [
         width: 100%;
         height: 100%;
         cursor: grab;
+      }
+      .abhi-stage-canvas.is-static {
+        cursor: pointer;
       }
       .abhi-stage-canvas:active {
         cursor: grabbing;
@@ -114,7 +117,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
         mat.color.setHex(accentHex);
       }
       if (this.scene.fog instanceof THREE.FogExp2) {
-        this.scene.fog.density = meta.isDark ? 0.016 : 0.004;
+        this.scene.fog.density = this.compact ? 0.005 : 0.012;
       }
     });
   }
@@ -250,7 +253,7 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     const h = wrap.clientHeight || 420;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x01040a, 0.016);
+    this.scene.fog = new THREE.FogExp2(0x060912, this.compact ? 0.005 : 0.012);
     this.camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 1000);
     this.setCameraForMode();
 
@@ -315,21 +318,44 @@ export class AbhiThreeStageComponent implements AfterViewInit, OnChanges, OnDest
     this.resizeObserver.observe(wrap);
   }
 
+  private getCameraTargetForMode(): THREE.Vector3 {
+    switch (this.mode) {
+      case 'core':
+        return new THREE.Vector3(0, this.compact ? -1.8 : -1.4, 0);
+      case 'workspace':
+        return new THREE.Vector3(0, this.compact ? -3.4 : -2.8, 0);
+      case 'hub-spoke':
+        return new THREE.Vector3(0, 0.2, 0);
+      case 'agent-office':
+        return new THREE.Vector3(0, -0.2, 0);
+      case 'cyber-citadel':
+        return new THREE.Vector3(0, -1.6, 0);
+      default:
+        return new THREE.Vector3(0, 0, 0);
+    }
+  }
+
   private setCameraForMode(): void {
     if (!this.camera) return;
     if (this.mode === 'core') {
-      this.camera.position.set(0, this.compact ? 12.5 : 12.0, this.compact ? 33 : 31.5);
+      this.camera.position.set(0, this.compact ? 11.2 : 12.0, this.compact ? 30.5 : 31.5);
     } else if (this.mode === 'workspace') {
-      this.camera.position.set(0, this.compact ? 22 : 21.0, this.compact ? 32 : 30.5);
+      this.camera.position.set(0, this.compact ? 19.5 : 21.0, this.compact ? 29.0 : 30.5);
     } else if (this.mode === 'hub-spoke') {
-      this.camera.position.set(0, this.compact ? 18 : 16.5, this.compact ? 24 : 22);
+      this.camera.position.set(0, this.compact ? 17.5 : 16.5, this.compact ? 23.5 : 22);
     } else if (this.mode === 'agent-office') {
-      this.camera.position.set(14, 13, 16);
+      this.camera.position.set(this.compact ? 11.5 : 14, this.compact ? 11.2 : 13, this.compact ? 13.8 : 16);
+    } else if (this.mode === 'tesseract-3d') {
+      this.camera.position.set(0, this.compact ? 4.2 : 5.5, this.compact ? 13.2 : 17.5);
+    } else if (this.mode === 'cyber-citadel') {
+      this.camera.position.set(this.compact ? 10.5 : 0, this.compact ? 9.5 : 8.5, this.compact ? 16.5 : 19.5);
     } else {
       this.camera.position.set(0, 7.5, 18.5);
     }
+    const target = this.getCameraTargetForMode();
+    this.camera.lookAt(target);
     if (this.controls) {
-      this.controls.target.set(0, this.mode === 'core' ? -1.4 : this.mode === 'workspace' ? -2.8 : 0, 0);
+      this.controls.target.copy(target);
       this.controls.update();
     }
   }

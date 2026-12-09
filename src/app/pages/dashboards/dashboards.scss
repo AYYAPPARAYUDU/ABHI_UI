@@ -1,9 +1,9 @@
 .dashboards-studio-layout {
-  min-height: calc(100vh - 58px);
+  min-height: 100dvh;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-main, var(--font-sans));
-  padding: 0.45rem 1.1rem 3.4rem;
+  padding: 0.55rem clamp(0.85rem, 2.2vw, 1.4rem) 5.5rem;
   overflow-x: hidden;
   position: relative;
 }
@@ -16,7 +16,7 @@
   flex-direction: column;
   gap: 0.4rem;
   margin-bottom: 0.6rem;
-  padding-right: 3.4rem;
+  padding-right: 3.8rem;
 
   .header-main-meta {
     .header-title-row {
