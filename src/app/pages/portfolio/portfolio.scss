@@ -56,10 +56,11 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  text-align: left;
-  gap: 0.7rem;
-  padding: 1.25rem 1.45rem;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 1.35rem 1.65rem;
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
 }
 
 .hero-animate-in {
@@ -69,20 +70,20 @@
 @keyframes heroEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(10px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .typing-line {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0.24rem 0.72rem;
+  padding: 0.26rem 0.8rem;
   border-radius: var(--radius-full);
   background: var(--badge-bg);
   border: 1px solid var(--glass-border);
@@ -109,21 +110,28 @@
 }
 
 .hero-kpi-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem 1.35rem;
-  padding: 0.48rem 0;
-  border-top: 1px solid var(--glass-border);
-  border-bottom: 1px solid var(--glass-border);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
   width: 100%;
-  max-width: 500px;
+  max-width: 480px;
 }
 
 .hero-kpi-item {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  padding: 0.48rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  transition: transform var(--transition-smooth), border-color var(--transition-smooth);
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+  }
 }
 
 .kpi-val {
@@ -134,7 +142,7 @@
 }
 
 .kpi-lbl {
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   color: var(--text-muted);
   margin-top: 0.12rem;
 }
@@ -142,7 +150,7 @@
 .hero-eyebrow {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
@@ -199,7 +207,7 @@
 .capability-chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.45rem;
 }
 
@@ -218,7 +226,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.6rem;
   padding-top: 0.2rem;
 }
@@ -1406,8 +1414,16 @@
 
 @media (max-width: 640px) {
   .portfolio-shell {
-    padding: 0.5rem 0.85rem 2rem;
-    gap: 1.65rem;
+    padding: 0.5rem 0.85rem 5.5rem;
+    gap: 1.45rem;
+  }
+
+  .hero-left {
+    padding: 1.05rem 1rem;
+  }
+
+  .hero-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero-stage {

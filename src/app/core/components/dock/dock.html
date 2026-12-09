@@ -10,7 +10,7 @@
           [class.is-active]="isActive(item.route)"
           [style.transform]="'scale(' + item.scale + ')'"
           class="dock-item"
-          [title]="item.label"
+          [attr.aria-label]="item.label"
         >
           <!-- Floating Tooltip -->
           <span class="dock-tooltip">{{ item.label }}</span>
@@ -36,7 +36,7 @@
           (click)="onItemClick(item)"
           [style.transform]="'scale(' + item.scale + ')'"
           class="dock-item dock-action-btn"
-          [title]="item.label"
+          [attr.aria-label]="item.label"
         >
           <span class="dock-tooltip">{{ item.label }}</span>
           <div class="dock-icon-box">

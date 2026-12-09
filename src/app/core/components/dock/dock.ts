@@ -117,11 +117,11 @@ export class Dock {
     this.items.forEach((item, i) => {
       const distance = Math.abs(index - i);
       if (distance === 0) {
-        item.scale = 1.35;
+        item.scale = 1.24;
       } else if (distance === 1) {
-        item.scale = 1.18;
+        item.scale = 1.12;
       } else if (distance === 2) {
-        item.scale = 1.05;
+        item.scale = 1.04;
       } else {
         item.scale = 1;
       }
